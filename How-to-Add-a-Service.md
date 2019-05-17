@@ -42,7 +42,7 @@ Add these folders:
 
 ## Add a JSON Service
 
-First add an interface that matches the API.
+Add an interface that matches the API.
 
 **DO** provide a default implementation.\
 **DO** draw inspiration from other services for your implementation.
@@ -90,15 +90,21 @@ namespace GW2SDK.Features.Builds.Infrastructure
 }
 ```
 
-**DO** use System.Net.HttpClient.\
-**DO** assume HttpClient is configured with BaseAddress.\
-**DO** assume HttpClient is configured with Authorization header (if needed).\
-**DO** assume HttpClient is configured with Schema Version header.\
-**DO NOT** use System.Net.WebClient.\
-**DO NOT** install additional dependencies.
+**DO** use [System.Net.Http.HttpClient][HttpClient].\
+**DO** assume HttpClient is configured with a BaseAddress.\
+**DO** assume HttpClient is configured with an Authorization header (if needed).\
+**DO** assume HttpClient is configured with a Schema Version header.\
+**DO NOT** add or remove headers from [DefaultRequestHeaders][DefaultRequestHeaders].\
+**DO NOT** use [System.Net.WebClient][WebClient].\
+**DO NOT** install additional dependencies without creating a detailed issue to explain why.
 
 ## Add an Empty Data Transfer Object
 
 ## Add a DTO Service
 
 ## 
+
+
+[HttpClient]: https://docs.microsoft.com/en-us/dotnet/api/system.net.http.httpclient?view=netstandard-2.0 "HttpClient Class"
+[DefaultRequestHeaders]: https://docs.microsoft.com/en-us/dotnet/api/system.net.http.httpclient.defaultrequestheaders?view=netstandard-2.0 "HttpClient.DefaultRequestHeaders Property"
+[WebClient]: https://docs.microsoft.com/en-us/dotnet/api/system.net.webclient?view=netstandard-2.0 "WebClient Class"
