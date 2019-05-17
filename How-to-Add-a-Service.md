@@ -121,7 +121,7 @@ namespace GW2SDK.Features.Builds
 Head on over to the Tests project and create a class that gets data from the JSON service and stores it in a property.\
 Use the test fixture to implement and test your DTO from the previous step.
 
-At the minimum you should have one test that throws an exception if the JSON contains properties that can't be mapped to your DTO. Run this test **often** to get good feedback about missing properties, invalid casts and so on. You will have a fully implemented DTO once this test turns green. Create an issue with the **full** test output if you get stuck.
+At the minimum you should have one test that throws an exception if the JSON contains properties that can't be serialized. Run this test **often** to get good feedback about missing members, invalid casts and so on. You will have a fully implemented DTO once this test turns green. Create an issue with the **full** test output if you get stuck.
 
 Once your DTO is complete you should add some additional tests to verify your assumptions:
 
