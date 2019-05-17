@@ -1,6 +1,6 @@
 Follow these steps to implement a service (e.g. /v2/builds) in a consistent way.
 
-## Add a Feature folder
+## Add a Feature Folder
 
 Add these folders:
 
@@ -132,7 +132,7 @@ For each property, ask yourself some questions:
 - (If it is a string) can this be an enum? Should it have a min/max length?
 - (If it is a number) can it contain decimals? Should it have a min/max range?
 
-This list is incomplete because it really depends on the feature. Use common sense. Write tests to verify your assumptions. The main goal is to make sure that you're using types correctly.
+This list is incomplete because it really depends on the feature. Use the [Wiki][Wiki] and your common sense. Sometimes you have to assume things that are undocumented. Write tests to verify your assumptions. The main goal is to make sure that you're using types and nullability correctly.
 
 <details>
 <summary>Examples</summary>
@@ -153,7 +153,7 @@ namespace GW2SDK.Tests.Features.Builds.Fixtures
 {
     public class BuildFixture : IAsyncLifetime
     {
-        public string Json { get; set; }
+        public string JsonBuildObject { get; set; }
 
         public async Task InitializeAsync()
         {
@@ -165,17 +165,19 @@ namespace GW2SDK.Tests.Features.Builds.Fixtures
 
             var service = new JsonBuildService(http);
 
-            Json = await service.GetBuild();
+            JsonBuildObject = await service.GetBuild();
         }
 
         public Task DisposeAsync() => Task.CompletedTask;
     }
 }
+
 ```
 
 Test Class:
 
 ```csharp
+using GW2SDK.Extensions;
 using GW2SDK.Features.Builds;
 using GW2SDK.Infrastructure;
 using GW2SDK.Tests.Features.Builds.Fixtures;
@@ -197,19 +199,30 @@ namespace GW2SDK.Tests.Features.Builds
 
         private readonly ITestOutputHelper _output;
 
+        private Build CreateSut(JsonSerializerSettings jsonSerializerSettings)
+        {
+            _output.WriteLine(_fixture.JsonBuildObject);
+            var sut = new Build();
+            JsonConvert.PopulateObject(_fixture.JsonBuildObject, sut, jsonSerializerSettings);
+            return sut;
+        }
+
         [Fact]
         [Trait("Feature", "Builds")]
         [Trait("Category", "Integration")]
         public void Build_ShouldHaveNoMissingMembers()
         {
-            _output.WriteLine(_fixture.Json);
+            _ = CreateSut(Json.DefaultJsonSerializerSettings.WithMissingMemberHandling(MissingMemberHandling.Error));
+        }
 
-            var sut = new Build();
+        [Fact]
+        [Trait("Feature", "Builds")]
+        [Trait("Category", "Integration")]
+        public void Build_Id_ShouldBePositive()
+        {
+            var sut = CreateSut(Json.DefaultJsonSerializerSettings);
 
-            var serializerSettings = Json.DefaultJsonSerializerSettings;
-            serializerSettings.MissingMemberHandling = MissingMemberHandling.Error;
-
-            JsonConvert.PopulateObject(_fixture.Json, sut, serializerSettings);
+            Assert.InRange(sut.Id, 1, int.MaxValue);
         }
     }
 }
@@ -275,3 +288,4 @@ Until then, feel free to use every feature that Json.NET has to offer. When the 
 [WebClient]: https://docs.microsoft.com/en-us/dotnet/api/system.net.webclient?view=netstandard-2.0 "WebClient Class"
 [TDD]: https://en.wikipedia.org/wiki/Test-driven_development "Test-driven Development"
 [TestOutputHelper]: https://xunit.net/docs/capturing-output "Capturing Output with ITestOutputHelper"
+[Wiki]: https://wiki.guildwars2.com/wiki/API:Main "Guild Wars 2 API Wiki"
