@@ -9,6 +9,9 @@ Add these folders:
 - GW2SDK.Tests/Features/{ServiceName}
 - GW2SDK.Tests/Features/{ServiceName}/Fixtures
 
+<details>
+<summary>Examples</summary>
+
 ### Example: /v2/account
 
 - GW2SDK/Features/**Accounts**
@@ -28,6 +31,7 @@ Add these folders:
 **DO** create the folder directly underneath Features.\
 **DO NOT** include the slashes in your folder structure, replace with dots.\
 **DO NOT** include the version.
+</details>
 
 ## Add a JSON Service
 
@@ -35,6 +39,9 @@ Add an interface that matches the API.
 
 **DO** provide a default implementation.\
 **DO** draw inspiration from other services for your implementation.
+
+<details>
+<summary>Examples</summary>
 
 ### Example: /v2/build
 
@@ -86,10 +93,14 @@ namespace GW2SDK.Features.Builds.Infrastructure
 **DO NOT** add or remove headers from [DefaultRequestHeaders][DefaultRequestHeaders].\
 **DO NOT** use [System.Net.WebClient][WebClient].\
 **DO NOT** install additional dependencies without creating a detailed issue to explain why.
+</details>
 
 ## Add an Empty Data Transfer Object
 
 Create an empty class to act as a placeholder for the data from the service.
+
+<details>
+<summary>Examples</summary>
 
 ### Example: /v2/build
 
@@ -103,11 +114,16 @@ namespace GW2SDK.Features.Builds
 ```
 
 **DO NOT** worry about it being empty, we will add members later using a [Test-driven][TDD] approach.
+</details>
 
 ## Add a Test Fixture and Test Class
 
 Head on over to the Tests project and create a class that gets data from the JSON service and stores it in a property.\
 Use the test fixture to implement and test your DTO from the previous step.
+
+
+<details>
+<summary>Examples</summary>
 
 ### Example: /v2/build
 
@@ -185,12 +201,12 @@ namespace GW2SDK.Tests.Features.Builds
         }
     }
 }
-
 ```
 
 **DO** use a Trait with key "Feature" and a value that matches your folder structure.\
 **DO** use a Trait with key "Category" and a value of "Integration".\
 **DO** use the [ITestOutputHelper][TestOutputHelper] to make debugging tests easier.
+</details>
 
 <!-- References -->
 [HttpClient]: https://docs.microsoft.com/en-us/dotnet/api/system.net.http.httpclient?view=netstandard-2.0 "HttpClient Class"
