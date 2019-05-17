@@ -125,7 +125,7 @@ namespace GW2SDK.Tests.Features.Builds.Fixtures
 {
     public class BuildFixture : IAsyncLifetime
     {
-        public string JsonBuild { get; set; }
+        public string Json { get; set; }
 
         public async Task InitializeAsync()
         {
@@ -137,7 +137,7 @@ namespace GW2SDK.Tests.Features.Builds.Fixtures
 
             var service = new JsonBuildService(http);
 
-            JsonBuild = await service.GetBuild();
+            Json = await service.GetBuild();
         }
 
         public Task DisposeAsync() => Task.CompletedTask;
@@ -174,17 +174,18 @@ namespace GW2SDK.Tests.Features.Builds
         [Trait("Category", "Integration")]
         public void Build_ShouldHaveNoMissingMembers()
         {
-            _output.WriteLine(_fixture.JsonBuild);
+            _output.WriteLine(_fixture.Json);
 
             var sut = new Build();
 
             var serializerSettings = Json.DefaultJsonSerializerSettings;
             serializerSettings.MissingMemberHandling = MissingMemberHandling.Error;
 
-            JsonConvert.PopulateObject(_fixture.JsonBuild, sut, serializerSettings);
+            JsonConvert.PopulateObject(_fixture.Json, sut, serializerSettings);
         }
     }
 }
+
 ```
 
 **DO** use a Trait with key "Feature" and a value that matches your folder structure.\
