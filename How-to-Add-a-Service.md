@@ -25,8 +25,8 @@ Add these folders:
 - GW2SDK.Tests/Features/**Accounts.Dungeons**
 - GW2SDK.Tests/Features/**Accounts.Dungeons**/Fixtures
 
-**DO** create the folder directly underneath Features and replace the slashes with dots.\
-**DO NOT** include the slashes in your folder structure.\
+**DO** create the folder directly underneath Features.\
+**DO NOT** include the slashes in your folder structure, replace with dots.\
 **DO NOT** include the version.
 
 ## Add a JSON Service
