@@ -258,7 +258,8 @@ namespace GW2SDK.Features.Builds
 
 ```
 
-**DO NOT** add an interface. This is already the highest level of abstraction so an interface would not add (much) value here.
+**DO NOT** add an interface. This is already the highest level of abstraction so an interface would not add (much) value here.\
+**DO NOT** install additional dependencies without creating a detailed issue to explain why.
 
 </details>
 
