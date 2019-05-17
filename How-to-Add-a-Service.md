@@ -1,15 +1,6 @@
+# How to Add a Service
+
 Follow these steps to implement a service (e.g. /v2/builds) in a consistent way.
-
-1. Add an empty feature folder
-2. Add an empty JSON service
-3. Add an empty Data Transfer Object (DTO)
-4. Add an empty DTO service
-
-
-Add a test fixture to hold JSON data
-Add a DTO test
-Add a service test
-
 
 ## Add a Feature folder
 
@@ -100,11 +91,111 @@ namespace GW2SDK.Features.Builds.Infrastructure
 
 ## Add an Empty Data Transfer Object
 
-## Add a DTO Service
+Create an empty class to act as a placeholder for the data from the service.
 
-## 
+### Example: /v2/build
 
+```csharp
+namespace GW2SDK.Features.Builds
+{
+    public sealed class Build
+    {
+    }
+}
+```
 
+**DO NOT** worry about it being empty, we will add members later using a [Test-driven][TDD] approach.
+
+## Add a Test Fixture and Test Class
+
+Head on over to the Tests project and create a class that gets data from the JSON service and stores it in a property.\
+Use the test fixture to implement and test your DTO from the previous step.
+
+### Example: /v2/build
+
+Test Fixture:
+
+```csharp
+using System.Net.Http;
+using System.Threading.Tasks;
+using GW2SDK.Extensions;
+using GW2SDK.Features.Builds.Infrastructure;
+using GW2SDK.Tests.Shared.Fixtures;
+using Xunit;
+
+namespace GW2SDK.Tests.Features.Builds.Fixtures
+{
+    public class BuildFixture : IAsyncLifetime
+    {
+        public string JsonBuild { get; set; }
+
+        public async Task InitializeAsync()
+        {
+            var configuration = new ConfigurationFixture();
+
+            var http = new HttpClient()
+                .WithBaseAddress(configuration.BaseAddress)
+                .WithLatestSchemaVersion();
+
+            var service = new JsonBuildService(http);
+
+            JsonBuild = await service.GetBuild();
+        }
+
+        public Task DisposeAsync() => Task.CompletedTask;
+    }
+}
+```
+
+Test Class:
+
+```csharp
+using GW2SDK.Features.Builds;
+using GW2SDK.Infrastructure;
+using GW2SDK.Tests.Features.Builds.Fixtures;
+using Newtonsoft.Json;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace GW2SDK.Tests.Features.Builds
+{
+    public class BuildTest : IClassFixture<BuildFixture>
+    {
+        public BuildTest(BuildFixture fixture, ITestOutputHelper output)
+        {
+            _fixture = fixture;
+            _output = output;
+        }
+
+        private readonly BuildFixture _fixture;
+
+        private readonly ITestOutputHelper _output;
+
+        [Fact]
+        [Trait("Feature", "Builds")]
+        [Trait("Category", "Integration")]
+        public void Build_ShouldHaveNoMissingMembers()
+        {
+            _output.WriteLine(_fixture.JsonBuild);
+
+            var sut = new Build();
+
+            var serializerSettings = Json.DefaultJsonSerializerSettings;
+            serializerSettings.MissingMemberHandling = MissingMemberHandling.Error;
+
+            JsonConvert.PopulateObject(_fixture.JsonBuild, sut, serializerSettings);
+        }
+    }
+}
+```
+
+**DO** use a Trait with key "Feature" and a value that matches your folder structure.\
+**DO** use a Trait with key "Category" and a value of "Integration".\
+**DO** use the [ITestOutputHelper][TestOutputHelper] to make debugging tests easier.
+
+<!-- References -->
 [HttpClient]: https://docs.microsoft.com/en-us/dotnet/api/system.net.http.httpclient?view=netstandard-2.0 "HttpClient Class"
 [DefaultRequestHeaders]: https://docs.microsoft.com/en-us/dotnet/api/system.net.http.httpclient.defaultrequestheaders?view=netstandard-2.0 "HttpClient.DefaultRequestHeaders Property"
 [WebClient]: https://docs.microsoft.com/en-us/dotnet/api/system.net.webclient?view=netstandard-2.0 "WebClient Class"
+[TDD]: https://en.wikipedia.org/wiki/Test-driven_development "Test-driven Development"
+[TestOutputHelper]: https://xunit.net/docs/capturing-output "Capturing Output with ITestOutputHelper"
