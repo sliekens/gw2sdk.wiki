@@ -1,5 +1,3 @@
-# How to Add a Service
-
 Follow these steps to implement a service (e.g. /v2/builds) in a consistent way.
 
 ## Add a Feature folder
