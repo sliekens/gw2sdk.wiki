@@ -10,12 +10,15 @@ If your test is associated with something inside a Feature folder, use this trai
 
 ## Category Trait
 
-At the moment we only have two major categories.
+At the moment we only have three categories.
 
 - `[Trait("Category", "Unit")]`
 - `[Trait("Category", "Integration")]`
+- `[Trait("Category", "E2E")]`
 
-Essentially any test that has a dependency on the API in some way is an integration test. Otherwise it's probably a unit test.
+A test for a public service (e.g. WorldService) is an End to End test.\
+Any other test that has a dependency on the API is an integration test.\
+Otherwise it's probably a unit test.
 
 ## Importance Trait
 
