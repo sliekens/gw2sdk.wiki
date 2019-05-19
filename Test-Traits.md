@@ -10,7 +10,7 @@ If your test is associated with something inside a Feature folder, use this trai
 
 ## Category Trait
 
-At the moment we only have three categories.
+Use one of thee categories.
 
 - `[Trait("Category", "Unit")]`
 - `[Trait("Category", "Integration")]`
