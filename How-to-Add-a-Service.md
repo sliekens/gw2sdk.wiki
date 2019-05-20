@@ -48,13 +48,14 @@ Add an interface that matches the API.
 Interface:
 
 ```csharp
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace GW2SDK.Features.Builds.Infrastructure
+namespace GW2SDK.Features.Builds
 {
-    public interface IJsonBuildService
+    public interface IBuildJsonService
     {
-        Task<string> GetBuild();
+        Task<(string Json, Dictionary<string, string> MetaData)> GetBuild();
     }
 }
 ```
@@ -63,24 +64,31 @@ Default implementation:
 
 ```csharp
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
-using GW2SDK.Infrastructure;
+using GW2SDK.Extensions;
+using GW2SDK.Features.Builds;
 
-namespace GW2SDK.Features.Builds.Infrastructure
+namespace GW2SDK.Infrastructure.Builds
 {
-    public sealed class JsonBuildService : IJsonBuildService
+    public sealed class BuildJsonService : IBuildJsonService
     {
         private readonly HttpClient _http;
 
-        public JsonBuildService([NotNull] HttpClient http)
+        public BuildJsonService([NotNull] HttpClient http)
         {
             _http = http ?? throw new ArgumentNullException(nameof(http));
         }
 
-        public async Task<string> GetBuild()
+        public async Task<(string Json, Dictionary<string, string> MetaData)> GetBuild()
         {
-            return await _http.GetStringAsync("/v2/build");
+            var resource = new UriBuilder(_http.BaseAddress)
+            {
+                Path = "/v2/build"
+            };
+
+            return await _http.GetStringWithMetaDataAsync(resource.Uri).ConfigureAwait(false);
         }
     }
 }
@@ -105,10 +113,14 @@ Create an empty class to act as a placeholder for the data from the service.
 ### Example: /v2/build
 
 ```csharp
+using GW2SDK.Infrastructure;
+
 namespace GW2SDK.Features.Builds
 {
+    [DataTransferObject]
     public sealed class Build
     {
+        public int Id { get; set; }
     }
 }
 ```
@@ -142,33 +154,53 @@ This list is incomplete because it really depends on the feature. Use the [Wiki]
 Test Fixture:
 
 ```csharp
+using System;
 using System.Net.Http;
 using System.Threading.Tasks;
 using GW2SDK.Extensions;
-using GW2SDK.Features.Builds.Infrastructure;
+using GW2SDK.Infrastructure.Builds;
 using GW2SDK.Tests.Shared.Fixtures;
+using Microsoft.Extensions.Http;
+using Polly;
 using Xunit;
 
 namespace GW2SDK.Tests.Features.Builds.Fixtures
 {
     public class BuildFixture : IAsyncLifetime
     {
+        private readonly ConfigurationFixture _configuration = new ConfigurationFixture();
+
+        private readonly HttpClient _http;
+
+        public BuildFixture()
+        {
+            var policy = Policy.TimeoutAsync<HttpResponseMessage>(TimeSpan.FromSeconds(3));
+            var handler = new PolicyHttpMessageHandler(policy)
+            {
+                InnerHandler = new SocketsHttpHandler()
+            };
+            _http = new HttpClient(handler, true)
+            {
+                BaseAddress = _configuration.BaseAddress
+            };
+        }
+
         public string JsonBuildObject { get; set; }
 
         public async Task InitializeAsync()
         {
-            var configuration = new ConfigurationFixture();
+            _http.UseLatestSchemaVersion();
 
-            var http = new HttpClient()
-                .WithBaseAddress(configuration.BaseAddress)
-                .WithLatestSchemaVersion();
+            var service = new BuildJsonService(_http);
 
-            var service = new JsonBuildService(http);
-
-            JsonBuildObject = await service.GetBuild();
+            (JsonBuildObject, _) = await service.GetBuild();
         }
 
-        public Task DisposeAsync() => Task.CompletedTask;
+        public Task DisposeAsync()
+        {
+            _http.Dispose();
+            return Task.CompletedTask;
+        }
     }
 }
 
@@ -246,7 +278,6 @@ The last step ties everything together. Add a service that gets JSON from the AP
 ```csharp
 using System;
 using System.Threading.Tasks;
-using GW2SDK.Features.Builds.Infrastructure;
 using GW2SDK.Infrastructure;
 using Newtonsoft.Json;
 
@@ -254,21 +285,20 @@ namespace GW2SDK.Features.Builds
 {
     public sealed class BuildService
     {
-        private readonly IJsonBuildService _api;
+        private readonly IBuildJsonService _api;
 
-        public BuildService([NotNull] IJsonBuildService api)
+        public BuildService([NotNull] IBuildJsonService api)
         {
             _api = api ?? throw new ArgumentNullException(nameof(api));
         }
 
         public async Task<Build> GetBuild([CanBeNull] JsonSerializerSettings settings = null)
         {
-            var json = await _api.GetBuild();
+            var (json, _) = await _api.GetBuild();
             return JsonConvert.DeserializeObject<Build>(json, settings ?? Json.DefaultJsonSerializerSettings);
         }
     }
 }
-
 ```
 
 **DO NOT** add an interface. This is already the highest level of abstraction so an interface would not add (much) value here.\
