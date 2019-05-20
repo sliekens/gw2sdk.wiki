@@ -5,7 +5,7 @@ Follow these steps to implement a service (e.g. /v2/builds) in a consistent way.
 Add these folders:
 
 - GW2SDK/Features/{ServiceName}
-- GW2SDK/Features/{ServiceName}/Infrastructure
+- GW2SDK/Infrastructure/{ServiceName}
 - GW2SDK.Tests/Features/{ServiceName}
 - GW2SDK.Tests/Features/{ServiceName}/Fixtures
 
@@ -15,7 +15,7 @@ Add these folders:
 ### Example: /v2/account
 
 - GW2SDK/Features/**Accounts**
-- GW2SDK/Features/**Accounts**/Infrastructure
+- GW2SDK/Infrastructure/**Accounts**
 - GW2SDK.Tests/Features/**Accounts**
 - GW2SDK.Tests/Features/**Accounts**/Fixtures
 
@@ -24,7 +24,7 @@ Add these folders:
 ### Example: /v2/account/dungeons
 
 - GW2SDK/Features/**Accounts.Dungeons**
-- GW2SDK/Features/**Accounts.Dungeons**/Infrastructure
+- GW2SDK/Infrastructure/**Accounts.Dungeons**
 - GW2SDK.Tests/Features/**Accounts.Dungeons**
 - GW2SDK.Tests/Features/**Accounts.Dungeons**/Fixtures
 
