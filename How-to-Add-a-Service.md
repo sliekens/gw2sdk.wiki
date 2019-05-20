@@ -48,14 +48,14 @@ Add an interface that matches the API.
 Interface:
 
 ```csharp
-using System.Collections.Generic;
+using System.Net.Http;
 using System.Threading.Tasks;
 
 namespace GW2SDK.Features.Builds
 {
     public interface IBuildJsonService
     {
-        Task<(string Json, Dictionary<string, string> MetaData)> GetBuild();
+        Task<HttpResponseMessage> GetBuild();
     }
 }
 ```
@@ -64,10 +64,8 @@ Default implementation:
 
 ```csharp
 using System;
-using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
-using GW2SDK.Extensions;
 using GW2SDK.Features.Builds;
 
 namespace GW2SDK.Infrastructure.Builds
@@ -81,14 +79,14 @@ namespace GW2SDK.Infrastructure.Builds
             _http = http ?? throw new ArgumentNullException(nameof(http));
         }
 
-        public async Task<(string Json, Dictionary<string, string> MetaData)> GetBuild()
+        public async Task<HttpResponseMessage> GetBuild()
         {
             var resource = new UriBuilder(_http.BaseAddress)
             {
                 Path = "/v2/build"
             };
 
-            return await _http.GetStringWithMetaDataAsync(resource.Uri).ConfigureAwait(false);
+            return await _http.GetAsync(resource.Uri, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
         }
     }
 }
@@ -192,7 +190,9 @@ namespace GW2SDK.Tests.Features.Builds.Fixtures
 
             var service = new BuildJsonService(_http);
 
-            (JsonBuildObject, _) = await service.GetBuild();
+            var response = await service.GetBuild();
+            response.EnsureSuccessStatusCode();
+            JsonBuildObject = await response.Content.ReadAsStringAsync();
         }
 
         public Task DisposeAsync()
@@ -202,7 +202,6 @@ namespace GW2SDK.Tests.Features.Builds.Fixtures
         }
     }
 }
-
 ```
 
 Test Class:
@@ -241,6 +240,7 @@ namespace GW2SDK.Tests.Features.Builds
         [Fact]
         [Trait("Feature", "Builds")]
         [Trait("Category", "Integration")]
+        [Trait("Importance", "Critical")]
         public void Build_ShouldHaveNoMissingMembers()
         {
             _ = CreateSut(Json.DefaultJsonSerializerSettings.WithMissingMemberHandling(MissingMemberHandling.Error));
@@ -293,7 +293,9 @@ namespace GW2SDK.Features.Builds
 
         public async Task<Build> GetBuild([CanBeNull] JsonSerializerSettings settings = null)
         {
-            var (json, _) = await _api.GetBuild();
+            var response = await _api.GetBuild().ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+            var json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
             return JsonConvert.DeserializeObject<Build>(json, settings ?? Json.DefaultJsonSerializerSettings);
         }
     }
