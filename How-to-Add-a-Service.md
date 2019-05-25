@@ -194,7 +194,7 @@ namespace GW2SDK.Tests.Features.Builds
         [Fact]
         [Trait("Feature", "Builds")]
         [Trait("Category", "Integration")]
-        public async Task GetBuild_ShouldNotReturnNull()
+        public async Task GetBuild_ShouldReturnBuild()
         {
             var sut = new BuildService(_http.Http);
 
@@ -204,7 +204,7 @@ namespace GW2SDK.Tests.Features.Builds
 
             var actual = await sut.GetBuild(settings);
 
-            Assert.NotNull(actual);
+            Assert.IsType<Build>(actual);
         }
 
         [Fact]
