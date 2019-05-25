@@ -40,7 +40,7 @@ Add an Infrastructure class that encapsulates the details for a single endpoint.
 **DO** draw inspiration from existing code for your implementation.\
 **DO** use a class name that describes what the request will do, e.g. `GetBuildRequest`.\
 **DO** use `UriKind.Relative`.\
-**DO NOT** put the base address (https//...) in the request URL.\
+**DO NOT** put the base address (https//...) in the request URL.
 
 <details>
 <summary>Examples</summary>
