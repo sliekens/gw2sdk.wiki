@@ -37,7 +37,7 @@ Add these folders:
 
 Add an Infrastructure class that encapsulates the details for a single endpoint. The class must inherit `HttpRequestMessage` and initialize the object by calling the base constructor with the HTTP method, path and query parameters for the request. Requests that require query parameters should have constructor arguments for each query parameter.
 
-**DO** draw inspiration from existing code for your implementation.
+**DO** draw inspiration from existing code for your implementation.\
 **DO** use a class name that describes what the request will do, e.g. `GetBuildRequest`.\
 **DO** use `UriKind.Relative`.\
 **DO NOT** put the base address (https//...) in the request URL.\
