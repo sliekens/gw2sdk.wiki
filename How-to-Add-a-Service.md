@@ -33,12 +33,14 @@ Add these folders:
 **DO NOT** include the version.
 </details>
 
-## Add a JSON Service
+## Add a Service Request
 
-Add an interface that matches the API.
+Add an Infrastructure class that encapsulates the details for a single endpoint. The class must inherit `HttpRequestMessage` and initialize the object by calling the base constructor with the HTTP method, path and query parameters for the request. Requests that require query parameters should have constructor arguments for each query parameter.
 
-**DO** provide a default implementation.\
-**DO** draw inspiration from other services for your implementation.
+**DO** draw inspiration from existing code for your implementation.
+**DO** use a class name that describes what the request will do, e.g. `GetBuildRequest`.\
+**DO** use `UriKind.Relative`.\
+**DO NOT** put the base address (https//...) in the request URL.\
 
 <details>
 <summary>Examples</summary>
@@ -48,57 +50,24 @@ Add an interface that matches the API.
 Interface:
 
 ```csharp
-using System.Net.Http;
-using System.Threading.Tasks;
-
-namespace GW2SDK.Features.Builds
-{
-    public interface IBuildJsonService
-    {
-        Task<HttpResponseMessage> GetBuild();
-    }
-}
-```
-
-Default implementation:
-
-```csharp
 using System;
 using System.Net.Http;
-using System.Threading.Tasks;
-using GW2SDK.Features.Builds;
 
 namespace GW2SDK.Infrastructure.Builds
 {
-    public sealed class BuildJsonService : IBuildJsonService
+    public sealed class GetBuildRequest : HttpRequestMessage
     {
-        private readonly HttpClient _http;
-
-        public BuildJsonService([NotNull] HttpClient http)
+        public GetBuildRequest()
+            : base(HttpMethod.Get, Resource)
         {
-            _http = http ?? throw new ArgumentNullException(nameof(http));
         }
 
-        public async Task<HttpResponseMessage> GetBuild()
-        {
-            var resource = new UriBuilder(_http.BaseAddress)
-            {
-                Path = "/v2/build"
-            };
-
-            return await _http.GetAsync(resource.Uri, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
-        }
+        public static Uri Resource => new Uri("/v2/build", UriKind.Relative);
     }
 }
+
 ```
 
-**DO** use [System.Net.Http.HttpClient][HttpClient].\
-**DO** assume HttpClient is configured with a BaseAddress.\
-**DO** assume HttpClient is configured with an Authorization header (if needed).\
-**DO** assume HttpClient is configured with a Schema Version header.\
-**DO NOT** add or remove headers from [DefaultRequestHeaders][DefaultRequestHeaders].\
-**DO NOT** use [System.Net.WebClient][WebClient].\
-**DO NOT** install additional dependencies without creating a detailed issue to explain why.
 </details>
 
 ## Add an Empty Data Transfer Object
@@ -125,16 +94,66 @@ namespace GW2SDK.Features.Builds
 **DO NOT** worry about it being empty, we will add members later using a [Test-driven][TDD] approach.
 </details>
 
-## Add a Test Fixture and Test Class
+## Add a Serialization Service
 
-Head on over to the Tests project and create a class that gets data from the JSON service and stores it in a property.\
-Use the test fixture to implement and test your DTO from the previous step.
+Create a service class that gets executes requests to retrieve JSON from the API service and serializes it to DTOs before returning them to the caller.
 
-At the minimum you should have one test that throws an exception if the JSON contains properties that can't be serialized. Run this test **often** to get good feedback about missing members, invalid casts and so on. You will have a fully implemented DTO once this test turns green. Create an issue with the **full** test output if you get stuck.
+<details>
+<summary>Examples</summary>
+
+### Example: /v2/build
+
+```csharp
+using System;
+using System.Net.Http;
+using System.Threading.Tasks;
+using GW2SDK.Infrastructure;
+using GW2SDK.Infrastructure.Builds;
+using Newtonsoft.Json;
+
+namespace GW2SDK.Features.Builds
+{
+    public sealed class BuildService
+    {
+        private readonly HttpClient _http;
+
+        public BuildService([NotNull] HttpClient http)
+        {
+            _http = http ?? throw new ArgumentNullException(nameof(http));
+        }
+
+        public async Task<Build> GetBuild([CanBeNull] JsonSerializerSettings settings = null)
+        {
+            using (var request = new GetBuildRequest())
+            using (var response = await _http.SendAsync(request).ConfigureAwait(false))
+            {
+                response.EnsureSuccessStatusCode();
+                var json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                return JsonConvert.DeserializeObject<Build>(json, settings ?? Json.DefaultJsonSerializerSettings);
+            }
+        }
+    }
+}
+```
+
+**DO** assume HttpClient is configured with an Authorization header (if needed).\
+**DO** assume HttpClient is configured with a Schema Version header.\
+**DO NOT** add or remove headers from [DefaultRequestHeaders][DefaultRequestHeaders].\
+**DO NOT** add an interface. This is already the highest level of abstraction so an interface would not add (much) value here.\
+**DO NOT** install additional dependencies without creating a detailed issue to explain why.
+
+</details>
+
+## Add a Service Test Class
+
+Head on over to the Tests project and create a test that gets data from the service and makes assertions about the result.\
+Use these assertions to implement your DTO from the previous step.
+
+At the minimum you should have one test that throws an exception if the JSON contains properties that can't be serialized. Run this test **often** to get good feedback about missing members, invalid casts and so on. You will have a fully implemented DTO once this test turns green. Create an issue with the code and **full** test output if you get stuck.
 
 Once your DTO is complete you should add some additional tests to verify your assumptions:
 
-For each property, ask yourself some questions:
+For each property on the DTO, ask yourself some questions:
 
 - Can this property be missing, null or empty?
 - (If it is an array) should it have a min/max length?
@@ -148,112 +167,77 @@ This list is incomplete because it really depends on the feature. Use the [Wiki]
 
 ### Example: /v2/build
 
-Test Fixture:
-
 ```csharp
-using System;
-using System.Net.Http;
 using System.Threading.Tasks;
-using GW2SDK.Extensions;
-using GW2SDK.Infrastructure.Builds;
-using GW2SDK.Tests.Shared.Fixtures;
-using Microsoft.Extensions.Http;
-using Polly;
-using Xunit;
-
-namespace GW2SDK.Tests.Features.Builds.Fixtures
-{
-    public class BuildFixture : IAsyncLifetime
-    {
-        private readonly ConfigurationFixture _configuration = new ConfigurationFixture();
-
-        private readonly HttpClient _http;
-
-        public BuildFixture()
-        {
-            var policy = Policy.TimeoutAsync<HttpResponseMessage>(TimeSpan.FromSeconds(3));
-            var handler = new PolicyHttpMessageHandler(policy)
-            {
-                InnerHandler = new SocketsHttpHandler()
-            };
-            _http = new HttpClient(handler, true)
-            {
-                BaseAddress = _configuration.BaseAddress
-            };
-        }
-
-        public string JsonBuildObject { get; set; }
-
-        public async Task InitializeAsync()
-        {
-            _http.UseLatestSchemaVersion();
-
-            var service = new BuildJsonService(_http);
-
-            var response = await service.GetBuild();
-            response.EnsureSuccessStatusCode();
-            JsonBuildObject = await response.Content.ReadAsStringAsync();
-        }
-
-        public Task DisposeAsync()
-        {
-            _http.Dispose();
-            return Task.CompletedTask;
-        }
-    }
-}
-```
-
-Test Class:
-
-```csharp
-using GW2SDK.Extensions;
 using GW2SDK.Features.Builds;
 using GW2SDK.Infrastructure;
-using GW2SDK.Tests.Features.Builds.Fixtures;
+using GW2SDK.Tests.Shared;
+using GW2SDK.Tests.Shared.Fixtures;
 using Newtonsoft.Json;
 using Xunit;
 using Xunit.Abstractions;
 
 namespace GW2SDK.Tests.Features.Builds
 {
-    public class BuildTest : IClassFixture<BuildFixture>
+    public class BuildServiceTest : IClassFixture<HttpFixture>
     {
-        public BuildTest(BuildFixture fixture, ITestOutputHelper output)
+        public BuildServiceTest(HttpFixture http, ITestOutputHelper output)
         {
-            _fixture = fixture;
+            _http = http;
             _output = output;
         }
 
-        private readonly BuildFixture _fixture;
-
         private readonly ITestOutputHelper _output;
 
-        private Build CreateSut(JsonSerializerSettings jsonSerializerSettings)
+        private readonly HttpFixture _http;
+
+        [Fact]
+        [Trait("Feature", "Builds")]
+        [Trait("Category", "Integration")]
+        public async Task GetBuild_ShouldNotReturnNull()
         {
-            _output.WriteLine(_fixture.JsonBuildObject);
-            var sut = new Build();
-            JsonConvert.PopulateObject(_fixture.JsonBuildObject, sut, jsonSerializerSettings);
-            return sut;
+            var sut = new BuildService(_http.Http);
+
+            var settings = new JsonSerializerSettingsBuilder()
+                .UseTraceWriter(new XunitTraceWriter(_output))
+                .Build();
+
+            var actual = await sut.GetBuild(settings);
+
+            Assert.NotNull(actual);
         }
 
         [Fact]
         [Trait("Feature", "Builds")]
         [Trait("Category", "Integration")]
         [Trait("Importance", "Critical")]
-        public void Build_ShouldHaveNoMissingMembers()
+        public async Task After_GetBuild_Then_Build_ShouldHaveNoMissingMembers()
         {
-            _ = CreateSut(Json.DefaultJsonSerializerSettings.WithMissingMemberHandling(MissingMemberHandling.Error));
+            var sut = new BuildService(_http.Http);
+
+            var settings = new JsonSerializerSettingsBuilder()
+                .UseMissingMemberHandling(MissingMemberHandling.Error)
+                .UseTraceWriter(new XunitTraceWriter(_output))
+                .Build();
+
+            // Next statement throws if there are missing members
+            _ = await sut.GetBuild(settings);
         }
 
         [Fact]
         [Trait("Feature", "Builds")]
         [Trait("Category", "Integration")]
-        public void Build_Id_ShouldBePositive()
+        public async Task After_GetBuild_Then_Build_Id_ShouldBePositive()
         {
-            var sut = CreateSut(Json.DefaultJsonSerializerSettings);
+            var sut = new BuildService(_http.Http);
 
-            Assert.InRange(sut.Id, 1, int.MaxValue);
+            var settings = new JsonSerializerSettingsBuilder()
+                .UseTraceWriter(new XunitTraceWriter(_output))
+                .Build();
+
+            var actual = await sut.GetBuild(settings);
+
+            Assert.InRange(actual.Id, 1, int.MaxValue);
         }
     }
 }
@@ -265,48 +249,6 @@ namespace GW2SDK.Tests.Features.Builds
 
 </details>
 
-## Add a Serialization Service
-
-The last step ties everything together. Add a service that gets JSON from the API service, serializes it to DTOs and returns them to the caller.
-
-<details>
-<summary>Examples</summary>
-
-### Example: /v2/build
-
-```csharp
-using System;
-using System.Threading.Tasks;
-using GW2SDK.Infrastructure;
-using Newtonsoft.Json;
-
-namespace GW2SDK.Features.Builds
-{
-    public sealed class BuildService
-    {
-        private readonly IBuildJsonService _api;
-
-        public BuildService([NotNull] IBuildJsonService api)
-        {
-            _api = api ?? throw new ArgumentNullException(nameof(api));
-        }
-
-        public async Task<Build> GetBuild([CanBeNull] JsonSerializerSettings settings = null)
-        {
-            var response = await _api.GetBuild().ConfigureAwait(false);
-            response.EnsureSuccessStatusCode();
-            var json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
-            return JsonConvert.DeserializeObject<Build>(json, settings ?? Json.DefaultJsonSerializerSettings);
-        }
-    }
-}
-```
-
-**DO NOT** add an interface. This is already the highest level of abstraction so an interface would not add (much) value here.\
-**DO NOT** install additional dependencies without creating a detailed issue to explain why.
-
-</details>
-
 ## Final Remarks
 
 We've taken a hard dependency on Newtonsoft.Json. This may seem unfortunate, but it is necessary... at least until something better comes along.\
@@ -314,9 +256,7 @@ Until then, feel free to use every feature that Json.NET has to offer. When the 
 
 
 <!-- References -->
-[HttpClient]: https://docs.microsoft.com/en-us/dotnet/api/system.net.http.httpclient?view=netstandard-2.0 "HttpClient Class"
 [DefaultRequestHeaders]: https://docs.microsoft.com/en-us/dotnet/api/system.net.http.httpclient.defaultrequestheaders?view=netstandard-2.0 "HttpClient.DefaultRequestHeaders Property"
-[WebClient]: https://docs.microsoft.com/en-us/dotnet/api/system.net.webclient?view=netstandard-2.0 "WebClient Class"
 [TDD]: https://en.wikipedia.org/wiki/Test-driven_development "Test-driven Development"
 [TestOutputHelper]: https://xunit.net/docs/capturing-output "Capturing Output with ITestOutputHelper"
 [Wiki]: https://wiki.guildwars2.com/wiki/API:Main "Guild Wars 2 API Wiki"
