@@ -96,7 +96,7 @@ namespace GW2SDK.Infrastructure.Colors
                 _pageSize = pageSize;
             }
 
-            public GetColorsPageRequest Build()
+            public GetColorsPageRequest GetRequest()
             {
                 var resource = $"/v2/colors?page={_page}";
                 if (_pageSize.HasValue)
