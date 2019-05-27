@@ -140,7 +140,7 @@ namespace GW2SDK.Features.Builds
 
 ## Add a Serialization Service
 
-Create a service class that gets executes requests to retrieve JSON from the API service and serializes it to DTOs before returning them to the caller.
+Create a service class that executes requests to retrieve JSON from the API service and serializes it to DTOs before returning them to the caller.
 
 <details>
 <summary>Examples</summary>
