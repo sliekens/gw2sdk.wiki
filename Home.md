@@ -8,5 +8,6 @@ Great! Unfortunately I have nothing for you, yet.
 
 Even better!
 
+- [[Configure API Keys]]
 - [[How to Add a Service]]
 - [[Test Traits]]
