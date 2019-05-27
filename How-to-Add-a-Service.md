@@ -42,7 +42,7 @@ If the request requires query parameters then it's easier to make the constructo
 **DO** draw inspiration from existing code for your implementation.\
 **DO** use a class name that describes what the request will do, e.g. `GetBuildRequest`.\
 **DO** use `UriKind.Relative`.\
-**DO NOT** put the base address (https//...) in the request URL.
+**DO NOT** put the base address (https://...) in the request URL.
 
 <details>
 <summary>Examples</summary>
