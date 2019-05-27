@@ -35,7 +35,9 @@ Add these folders:
 
 ## Add a Service Request
 
-Add an Infrastructure class that encapsulates the details for a single endpoint. The class must inherit `HttpRequestMessage` and initialize the object by calling the base constructor with the HTTP method, path and query parameters for the request. Requests that require query parameters should have constructor arguments for each query parameter.
+Add an Infrastructure class that encapsulates the details for a single API request. The class must inherit `HttpRequestMessage` and initialize the object by calling the base constructor with the HTTP method and URI for the request.
+
+If the request requires query parameters then it's easier to make the constructor private and introduce a Builder object that encapsulates the details of how to build the request.
 
 **DO** draw inspiration from existing code for your implementation.\
 **DO** use a class name that describes what the request will do, e.g. `GetBuildRequest`.\
@@ -47,7 +49,7 @@ Add an Infrastructure class that encapsulates the details for a single endpoint.
 
 ### Example: /v2/build
 
-Interface:
+Simple request without query parameters: the constructor is public.
 
 ```csharp
 using System;
@@ -58,11 +60,53 @@ namespace GW2SDK.Infrastructure.Builds
     public sealed class GetBuildRequest : HttpRequestMessage
     {
         public GetBuildRequest()
-            : base(HttpMethod.Get, Resource)
+            : base(HttpMethod.Get, new Uri("/v2/build", UriKind.Relative))
+        {
+        }
+    }
+}
+```
+
+### Example: /v2/colors
+
+Complex request with mixed required and optional parameters: the constructor is private, a Builder encapsulates the details of the request.
+
+```csharp
+using System;
+using System.Net.Http;
+
+namespace GW2SDK.Infrastructure.Colors
+{
+    public sealed class GetColorsPageRequest : HttpRequestMessage
+    {
+        private GetColorsPageRequest(Uri requestUri)
+            : base(HttpMethod.Get, requestUri)
         {
         }
 
-        public static Uri Resource => new Uri("/v2/build", UriKind.Relative);
+        public sealed class Builder
+        {
+            private readonly int _page;
+
+            private readonly int? _pageSize;
+
+            public Builder(int page, int? pageSize)
+            {
+                _page = page;
+                _pageSize = pageSize;
+            }
+
+            public GetColorsPageRequest Build()
+            {
+                var resource = $"/v2/colors?page={_page}";
+                if (_pageSize.HasValue)
+                {
+                    resource += $"&page_size={_pageSize.Value}";
+                }
+
+                return new GetColorsPageRequest(new Uri(resource, UriKind.Relative));
+            }
+        }
     }
 }
 
