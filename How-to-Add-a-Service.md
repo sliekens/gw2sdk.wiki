@@ -114,7 +114,7 @@ namespace GW2SDK.Infrastructure.Colors
 
 </details>
 
-## Add an Empty Data Transfer Object
+## Add an Empty DTO
 
 Create an empty class to act as a placeholder for the data from the service.
 
@@ -138,9 +138,124 @@ namespace GW2SDK.Features.Builds
 **DO NOT** worry about it being empty, we will add members later using a [Test-driven][TDD] approach.
 </details>
 
-## Add a Serialization Service
+## Add a DTO Test Class with Fixture
 
-Create a service class that executes requests to retrieve JSON from the API service and serializes it to DTOs before returning them to the caller.
+Create a Fixture class with `IAsyncLifetime` that gets JSON from the API and stores it in a property.
+
+Create a Test class with `IClassFixture<YourFixture>` that serializes the JSON to your DTO and makes assertions about the result. Use these assertions to implement your DTO from the previous step.
+
+At the minimum you should have one test that throws an exception if the JSON contains properties that can't be serialized. Run this test **often** to get good feedback about missing members, invalid casts and so on. You will have a fully implemented DTO once this test turns green. Create an issue with the code and **full** test output if you get stuck.
+
+Once your DTO is complete you should add some additional tests to verify your assumptions:
+
+For each property on the DTO, ask yourself some questions:
+
+- Can this property be missing, null or empty?
+- (If it is an array) should it have a min/max length?
+- (If it is a string) can this be an enum? Should it have a min/max length?
+- (If it is a number) can it contain decimals? Should it have a min/max range?
+
+This list is incomplete because it really depends on the feature. Use the [Wiki][Wiki] and your common sense. Sometimes you have to assume things that are undocumented. Write tests to verify your assumptions. The main goal is to make sure that you're using types and nullability correctly.
+
+<details>
+<summary>Examples</summary>
+
+### Example: /v2/build
+
+Fixture:
+
+```csharp
+using System.Threading.Tasks;
+using GW2SDK.Infrastructure.Builds;
+using GW2SDK.Tests.Shared;
+using Xunit;
+
+namespace GW2SDK.Tests.Features.Builds.Fixtures
+{
+    public class BuildFixture : IAsyncLifetime
+    {
+        public string Build { get; private set; }
+
+        public async Task InitializeAsync()
+        {
+            var http = HttpClientFactory.CreateDefault();
+
+            using (var request = new GetBuildRequest())
+            using (var response = await http.SendAsync(request).ConfigureAwait(false))
+            {
+                response.EnsureSuccessStatusCode();
+                Build = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            }
+        }
+
+        public Task DisposeAsync() => Task.CompletedTask;
+    }
+}
+```
+
+DTO Test:
+
+```csharp
+using GW2SDK.Features.Builds;
+using GW2SDK.Infrastructure;
+using GW2SDK.Tests.Features.Builds.Fixtures;
+using GW2SDK.Tests.Shared;
+using Newtonsoft.Json;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace GW2SDK.Tests.Features.Builds
+{
+    public class BuildTest : IClassFixture<BuildFixture>
+    {
+        public BuildTest(BuildFixture fixture, ITestOutputHelper output)
+        {
+            _fixture = fixture;
+            _output = output;
+        }
+
+        private readonly BuildFixture _fixture;
+
+        private readonly ITestOutputHelper _output;
+
+        [Fact]
+        [Trait("Feature",    "Builds")]
+        [Trait("Category",   "Integration")]
+        [Trait("Importance", "Critical")]
+        public void Build_ShouldHaveNoMissingMembers()
+        {
+            var settings = new JsonSerializerSettingsBuilder().UseTraceWriter(new XunitTraceWriter(_output))
+                                                              .UseMissingMemberHandling(MissingMemberHandling.Error)
+                                                              .Build();
+
+            // Next statement throws if there are missing members
+            _ = JsonConvert.DeserializeObject<Build>(_fixture.Build, settings);
+        }
+
+        [Fact]
+        [Trait("Feature",  "Builds")]
+        [Trait("Category", "Integration")]
+        public void Build_Id_ShouldBePositive()
+        {
+            var settings = new JsonSerializerSettingsBuilder().UseTraceWriter(new XunitTraceWriter(_output)).Build();
+
+            var actual = JsonConvert.DeserializeObject<Build>(_fixture.Build, settings);
+
+            Assert.InRange(actual.Id, 1, int.MaxValue);
+        }
+    }
+}
+```
+
+**DO** use a Trait with key "Feature" and a value that matches your folder structure.\
+**DO** use a Trait with key "Category" and a value of "Integration".\
+**DO** use the [ITestOutputHelper][TestOutputHelper] to make debugging tests easier.
+
+</details>
+
+## Add a Service
+
+Create a service class that executes requests and returns DTOs to the caller.
 
 <details>
 <summary>Examples</summary>
@@ -190,21 +305,7 @@ namespace GW2SDK.Features.Builds
 
 ## Add a Service Test Class
 
-Head on over to the Tests project and create a test that gets data from the service and makes assertions about the result.\
-Use these assertions to implement your DTO from the previous step.
-
-At the minimum you should have one test that throws an exception if the JSON contains properties that can't be serialized. Run this test **often** to get good feedback about missing members, invalid casts and so on. You will have a fully implemented DTO once this test turns green. Create an issue with the code and **full** test output if you get stuck.
-
-Once your DTO is complete you should add some additional tests to verify your assumptions:
-
-For each property on the DTO, ask yourself some questions:
-
-- Can this property be missing, null or empty?
-- (If it is an array) should it have a min/max length?
-- (If it is a string) can this be an enum? Should it have a min/max length?
-- (If it is a number) can it contain decimals? Should it have a min/max range?
-
-This list is incomplete because it really depends on the feature. Use the [Wiki][Wiki] and your common sense. Sometimes you have to assume things that are undocumented. Write tests to verify your assumptions. The main goal is to make sure that you're using types and nullability correctly.
+Create a Test class that initializes the Service and tests assumptions about what the service should do.
 
 <details>
 <summary>Examples</summary>
@@ -216,72 +317,33 @@ using System.Threading.Tasks;
 using GW2SDK.Features.Builds;
 using GW2SDK.Infrastructure;
 using GW2SDK.Tests.Shared;
-using GW2SDK.Tests.Shared.Fixtures;
-using Newtonsoft.Json;
 using Xunit;
 using Xunit.Abstractions;
 
 namespace GW2SDK.Tests.Features.Builds
 {
-    public class BuildServiceTest : IClassFixture<HttpFixture>
+    public class BuildServiceTest
     {
-        public BuildServiceTest(HttpFixture http, ITestOutputHelper output)
+        public BuildServiceTest(ITestOutputHelper output)
         {
-            _http = http;
             _output = output;
         }
 
         private readonly ITestOutputHelper _output;
 
-        private readonly HttpFixture _http;
-
         [Fact]
-        [Trait("Feature", "Builds")]
+        [Trait("Feature",  "Builds")]
         [Trait("Category", "Integration")]
         public async Task GetBuild_ShouldReturnBuild()
         {
-            var sut = new BuildService(_http.Http);
+            var http = HttpClientFactory.CreateDefault();
+            var sut = new BuildService(http);
 
-            var settings = new JsonSerializerSettingsBuilder()
-                .UseTraceWriter(new XunitTraceWriter(_output))
-                .Build();
+            var settings = new JsonSerializerSettingsBuilder().UseTraceWriter(new XunitTraceWriter(_output)).Build();
 
             var actual = await sut.GetBuild(settings);
 
             Assert.IsType<Build>(actual);
-        }
-
-        [Fact]
-        [Trait("Feature", "Builds")]
-        [Trait("Category", "Integration")]
-        [Trait("Importance", "Critical")]
-        public async Task Build_ShouldHaveNoMissingMembers()
-        {
-            var sut = new BuildService(_http.Http);
-
-            var settings = new JsonSerializerSettingsBuilder()
-                .UseMissingMemberHandling(MissingMemberHandling.Error)
-                .UseTraceWriter(new XunitTraceWriter(_output))
-                .Build();
-
-            // Next statement throws if there are missing members
-            _ = await sut.GetBuild(settings);
-        }
-
-        [Fact]
-        [Trait("Feature", "Builds")]
-        [Trait("Category", "Integration")]
-        public async Task Build_Id_ShouldBePositive()
-        {
-            var sut = new BuildService(_http.Http);
-
-            var settings = new JsonSerializerSettingsBuilder()
-                .UseTraceWriter(new XunitTraceWriter(_output))
-                .Build();
-
-            var actual = await sut.GetBuild(settings);
-
-            Assert.InRange(actual.Id, 1, int.MaxValue);
         }
     }
 }
