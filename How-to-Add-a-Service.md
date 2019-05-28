@@ -146,13 +146,11 @@ Create a Test class with `IClassFixture<YourFixture>` that serializes the JSON t
 
 At the minimum you should have one test that throws an exception if the JSON contains properties that can't be serialized. Run this test **often** to get good feedback about missing members, invalid casts and so on. You will have a fully implemented DTO once this test turns green. Create an issue with the code and **full** test output if you get stuck.
 
-Once your DTO is complete you should add some additional tests to verify your assumptions:
-
-For each property on the DTO, ask yourself some questions:
+Once your DTO is complete you should add some additional tests to verify your assumptions. For each property on the DTO, ask yourself some questions:
 
 - Can this property be missing, null or empty?
 - (If it is an array) should it have a min/max length?
-- (If it is a string) can this be an enum? Should it have a min/max length?
+- (If it is a string) should it have a min/max length? Can this be an enum?
 - (If it is a number) can it contain decimals? Should it have a min/max range?
 
 This list is incomplete because it really depends on the feature. Use the [Wiki][Wiki] and your common sense. Sometimes you have to assume things that are undocumented. Write tests to verify your assumptions. The main goal is to make sure that you're using types and nullability correctly.
@@ -181,10 +179,10 @@ namespace GW2SDK.Tests.Features.Builds.Fixtures
             var http = HttpClientFactory.CreateDefault();
 
             using (var request = new GetBuildRequest())
-            using (var response = await http.SendAsync(request).ConfigureAwait(false))
+            using (var response = await http.SendAsync(request))
             {
                 response.EnsureSuccessStatusCode();
-                Build = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                Build = await response.Content.ReadAsStringAsync();
             }
         }
 
