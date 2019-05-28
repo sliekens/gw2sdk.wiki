@@ -67,7 +67,7 @@ namespace GW2SDK.Infrastructure.Builds
 }
 ```
 
-### Example: /v2/colors
+### Example: /v2/colors?page=n[&page_size=m]
 
 Complex request with mixed required and optional parameters: the constructor is private, a Builder encapsulates the details of the request.
 
