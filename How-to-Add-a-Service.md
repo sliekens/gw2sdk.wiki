@@ -5,26 +5,26 @@ Follow these steps to implement a service (e.g. /v2/builds) in a consistent way.
 Add these folders:
 
 - GW2SDK/Features/{ServiceName}
-- GW2SDK/Infrastructure/{ServiceName}
+- GW2SDK/Features/{ServiceName}/Impl
 - GW2SDK.Tests/Features/{ServiceName}
 - GW2SDK.Tests/Features/{ServiceName}/Fixtures
 
 <details>
 <summary>Examples</summary>
 
-### Example: /v2/account
+### Add a Feature Folder - Example: /v2/account
 
 - GW2SDK/Features/**Accounts**
-- GW2SDK/Infrastructure/**Accounts**
+- GW2SDK/Features/**Accounts**/Impl
 - GW2SDK.Tests/Features/**Accounts**
 - GW2SDK.Tests/Features/**Accounts**/Fixtures
 
 **DO NOT** include the version.
 
-### Example: /v2/account/dungeons
+### Add a Feature Folder - Example: /v2/account/dungeons
 
 - GW2SDK/Features/**Accounts.Dungeons**
-- GW2SDK/Infrastructure/**Accounts.Dungeons**
+- GW2SDK/Features/**Accounts.Dungeons**/Impl
 - GW2SDK.Tests/Features/**Accounts.Dungeons**
 - GW2SDK.Tests/Features/**Accounts.Dungeons**/Fixtures
 
@@ -35,19 +35,19 @@ Add these folders:
 
 ## Add a Service Request
 
-Add an Infrastructure class that encapsulates the details for a single API request. The class must inherit `HttpRequestMessage` and initialize the object by calling the base constructor with the HTTP method and URI for the request.
+Add a class that encapsulates the implementation details for a single API request. The class must inherit `HttpRequestMessage` and initialize the object by calling the base constructor with the HTTP method and URI for the request.
 
 If the request requires query parameters then it's easier to make the constructor private and introduce a Builder object that encapsulates the details of how to build the request.
 
 **DO** draw inspiration from existing code for your implementation.\
 **DO** use a class name that describes what the request will do, e.g. `GetBuildRequest`.\
 **DO** use `UriKind.Relative`.\
-**DO NOT** put the base address (https://...) in the request URL.
+**DO NOT** put the base address in the request URL.
 
 <details>
 <summary>Examples</summary>
 
-### Example: /v2/build
+### Add a Service Request - Example: /v2/build
 
 Simple request without query parameters: the constructor is public.
 
@@ -55,7 +55,7 @@ Simple request without query parameters: the constructor is public.
 using System;
 using System.Net.Http;
 
-namespace GW2SDK.Infrastructure.Builds
+namespace GW2SDK.Builds.Impl
 {
     public sealed class GetBuildRequest : HttpRequestMessage
     {
@@ -67,19 +67,20 @@ namespace GW2SDK.Infrastructure.Builds
 }
 ```
 
-### Example: /v2/colors?page=n[&page_size=m]
+### Add a Service Request - Example: /v2/colors?page=n[&page_size=m]
 
 Complex request with mixed required and optional parameters: the constructor is private, a Builder encapsulates the details of the request.
 
 ```csharp
 using System;
 using System.Net.Http;
+using GW2SDK.Annotations;
 
-namespace GW2SDK.Infrastructure.Colors
+namespace GW2SDK.Colors.Impl
 {
-    public sealed class GetColorsPageRequest : HttpRequestMessage
+    public sealed class GetColorsByPageRequest : HttpRequestMessage
     {
-        private GetColorsPageRequest(Uri requestUri)
+        private GetColorsByPageRequest([NotNull] Uri requestUri)
             : base(HttpMethod.Get, requestUri)
         {
         }
@@ -90,13 +91,13 @@ namespace GW2SDK.Infrastructure.Colors
 
             private readonly int? _pageSize;
 
-            public Builder(int page, int? pageSize)
+            public Builder(int page, int? pageSize = null)
             {
                 _page = page;
                 _pageSize = pageSize;
             }
 
-            public GetColorsPageRequest GetRequest()
+            public GetColorsByPageRequest GetRequest()
             {
                 var resource = $"/v2/colors?page={_page}";
                 if (_pageSize.HasValue)
@@ -104,12 +105,11 @@ namespace GW2SDK.Infrastructure.Colors
                     resource += $"&page_size={_pageSize.Value}";
                 }
 
-                return new GetColorsPageRequest(new Uri(resource, UriKind.Relative));
+                return new GetColorsByPageRequest(new Uri(resource, UriKind.Relative));
             }
         }
     }
 }
-
 ```
 
 </details>
@@ -121,13 +121,14 @@ Create an empty class to act as a placeholder for the data from the service.
 <details>
 <summary>Examples</summary>
 
-### Example: /v2/build
+### Add an Empty DTO - Example: /v2/build
 
 ```csharp
-using GW2SDK.Infrastructure;
+using GW2SDK.Annotations;
 
-namespace GW2SDK.Features.Builds
+namespace GW2SDK.Builds
 {
+    [PublicAPI]
     [DataTransferObject]
     public sealed class Build
     {
@@ -135,6 +136,7 @@ namespace GW2SDK.Features.Builds
 }
 ```
 
+**DO** use `PublicAPIAttribute` and `DataTransferObjectAttribute`.\
 **DO NOT** worry about it being empty, we will add members later using a [Test-driven][TDD] approach.
 </details>
 
@@ -158,14 +160,15 @@ This list is incomplete because it really depends on the feature. Use the [Wiki]
 <details>
 <summary>Examples</summary>
 
-### Example: /v2/build
+### Add a DTO Test Class with Fixture - Example: /v2/build
 
 Fixture:
 
 ```csharp
+using System.Net.Http;
 using System.Threading.Tasks;
-using GW2SDK.Infrastructure.Builds;
-using GW2SDK.Tests.Shared;
+using GW2SDK.Builds.Impl;
+using GW2SDK.Tests.TestInfrastructure;
 using Xunit;
 
 namespace GW2SDK.Tests.Features.Builds.Fixtures
@@ -176,13 +179,13 @@ namespace GW2SDK.Tests.Features.Builds.Fixtures
 
         public async Task InitializeAsync()
         {
-            var http = HttpClientFactory.CreateDefault();
+            var http = new Container().Resolve<IHttpClientFactory>().CreateClient("GW2SDK");
 
             using (var request = new GetBuildRequest())
-            using (var response = await http.SendAsync(request))
+            using (var response = await http.SendAsync(request).ConfigureAwait(false))
             {
                 response.EnsureSuccessStatusCode();
-                Build = await response.Content.ReadAsStringAsync();
+                Build = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
             }
         }
 
@@ -194,10 +197,10 @@ namespace GW2SDK.Tests.Features.Builds.Fixtures
 DTO Test:
 
 ```csharp
-using GW2SDK.Features.Builds;
-using GW2SDK.Infrastructure;
+using GW2SDK.Builds;
+using GW2SDK.Impl.JsonConverters;
 using GW2SDK.Tests.Features.Builds.Fixtures;
-using GW2SDK.Tests.Shared;
+using GW2SDK.Tests.TestInfrastructure;
 using Newtonsoft.Json;
 using Xunit;
 using Xunit.Abstractions;
@@ -220,7 +223,7 @@ namespace GW2SDK.Tests.Features.Builds
         [Trait("Feature",    "Builds")]
         [Trait("Category",   "Integration")]
         [Trait("Importance", "Critical")]
-        public void Build_ShouldHaveNoMissingMembers()
+        public void Class_ShouldHaveNoMissingMembers()
         {
             var settings = new JsonSerializerSettingsBuilder().UseTraceWriter(new XunitTraceWriter(_output))
                                                               .UseMissingMemberHandling(MissingMemberHandling.Error)
@@ -233,7 +236,7 @@ namespace GW2SDK.Tests.Features.Builds
         [Fact]
         [Trait("Feature",  "Builds")]
         [Trait("Category", "Integration")]
-        public void Build_Id_ShouldBePositive()
+        public void Id_ShouldBePositive()
         {
             var settings = new JsonSerializerSettingsBuilder().UseTraceWriter(new XunitTraceWriter(_output)).Build();
 
@@ -258,18 +261,20 @@ Create a service class that executes requests and returns DTOs to the caller.
 <details>
 <summary>Examples</summary>
 
-### Example: /v2/build
+### Add a Service - Example: /v2/build
 
 ```csharp
 using System;
 using System.Net.Http;
 using System.Threading.Tasks;
-using GW2SDK.Infrastructure;
-using GW2SDK.Infrastructure.Builds;
+using GW2SDK.Annotations;
+using GW2SDK.Builds.Impl;
+using GW2SDK.Impl.JsonConverters;
 using Newtonsoft.Json;
 
-namespace GW2SDK.Features.Builds
+namespace GW2SDK.Builds
 {
+    [PublicAPI]
     public sealed class BuildService
     {
         private readonly HttpClient _http;
@@ -293,6 +298,7 @@ namespace GW2SDK.Features.Builds
 }
 ```
 
+**DO** use `PublicAPIAttribute`.\
 **DO** assume HttpClient is configured with an Authorization header (if needed).\
 **DO** assume HttpClient is configured with a Schema Version header.\
 **DO NOT** add or remove headers from [DefaultRequestHeaders][DefaultRequestHeaders].\
@@ -308,38 +314,27 @@ Create a Test class that initializes the Service and tests assumptions about wha
 <details>
 <summary>Examples</summary>
 
-### Example: /v2/build
+### Add a Service Test Class - Example: /v2/build
 
 ```csharp
 using System.Threading.Tasks;
-using GW2SDK.Features.Builds;
-using GW2SDK.Infrastructure;
-using GW2SDK.Tests.Shared;
+using GW2SDK.Builds;
+using GW2SDK.Tests.TestInfrastructure;
 using Xunit;
-using Xunit.Abstractions;
 
 namespace GW2SDK.Tests.Features.Builds
 {
     public class BuildServiceTest
     {
-        public BuildServiceTest(ITestOutputHelper output)
-        {
-            _output = output;
-        }
-
-        private readonly ITestOutputHelper _output;
-
         [Fact]
         [Trait("Feature",  "Builds")]
         [Trait("Category", "Integration")]
         public async Task GetBuild_ShouldReturnBuild()
         {
-            var http = HttpClientFactory.CreateDefault();
-            var sut = new BuildService(http);
+            var services = new Container();
+            var sut = services.Resolve<BuildService>();
 
-            var settings = new JsonSerializerSettingsBuilder().UseTraceWriter(new XunitTraceWriter(_output)).Build();
-
-            var actual = await sut.GetBuild(settings);
+            var actual = await sut.GetBuild();
 
             Assert.IsType<Build>(actual);
         }
@@ -349,7 +344,6 @@ namespace GW2SDK.Tests.Features.Builds
 
 **DO** use a Trait with key "Feature" and a value that matches your folder structure.\
 **DO** use a Trait with key "Category" and a value of "Integration".\
-**DO** use the [ITestOutputHelper][TestOutputHelper] to make debugging tests easier.
 
 </details>
 
@@ -357,7 +351,6 @@ namespace GW2SDK.Tests.Features.Builds
 
 We've taken a hard dependency on Newtonsoft.Json. This may seem unfortunate, but it is necessary... at least until something better comes along.\
 Until then, feel free to use every feature that Json.NET has to offer. When the time comes to replace Json.NET with something better, we'll simply ship a new major version.
-
 
 <!-- References -->
 [DefaultRequestHeaders]: https://docs.microsoft.com/en-us/dotnet/api/system.net.http.httpclient.defaultrequestheaders?view=netstandard-2.0 "HttpClient.DefaultRequestHeaders Property"
