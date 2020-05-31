@@ -1,6 +1,6 @@
 Follow these steps to implement a service (e.g. /v2/builds) in a consistent way.
 
-## Add a Feature Folder
+## Add a feature folder
 
 Add these folders:
 
@@ -12,7 +12,7 @@ Add these folders:
 <details>
 <summary>Examples</summary>
 
-### Add a Feature Folder - Example: /v2/account
+### Add a feature folder - example: /v2/account
 
 - GW2SDK/Features/**Accounts**
 - GW2SDK/Features/**Accounts**/Impl
@@ -21,7 +21,7 @@ Add these folders:
 
 **DO NOT** include the version.
 
-### Add a Feature Folder - Example: /v2/account/dungeons
+### Add a feature folder - Example: /v2/account/dungeons
 
 - GW2SDK/Features/**Accounts.Dungeons**
 - GW2SDK/Features/**Accounts.Dungeons**/Impl
@@ -33,7 +33,7 @@ Add these folders:
 **DO NOT** include the version.
 </details>
 
-## Add a Service Request
+## Add a service request
 
 Add a class that encapsulates the implementation details for a single API request. The class must inherit `HttpRequestMessage` and initialize the object by calling the base constructor with the HTTP method and URI for the request.
 
@@ -47,7 +47,7 @@ If the request requires query parameters then it's easier to make the constructo
 <details>
 <summary>Examples</summary>
 
-### Add a Service Request - Example: /v2/build
+### Add a service request - example: /v2/build
 
 Simple request without query parameters: the constructor is public.
 
@@ -67,7 +67,7 @@ namespace GW2SDK.Builds.Impl
 }
 ```
 
-### Add a Service Request - Example: /v2/colors?page=n[&page_size=m]
+### Add a service request - example: /v2/colors?page=n[&page_size=m]
 
 Complex request with mixed required and optional parameters: the constructor is private, a Builder encapsulates the details of the request.
 
@@ -114,14 +114,14 @@ namespace GW2SDK.Colors.Impl
 
 </details>
 
-## Add an Empty DTO
+## Add an empty DTO
 
 Create an empty class to act as a placeholder for the data from the service.
 
 <details>
 <summary>Examples</summary>
 
-### Add an Empty DTO - Example: /v2/build
+### Add an empty DTO - example: /v2/build
 
 ```csharp
 using GW2SDK.Annotations;
@@ -140,11 +140,11 @@ namespace GW2SDK.Builds
 **DO NOT** worry about it being empty, we will add members later using a [Test-driven][TDD] approach.
 </details>
 
-## Add a DTO Test Class with Fixture
+## Add a DTO test class with fixture
 
-Create a Fixture class with `IAsyncLifetime` that gets JSON from the API and stores it in a property.
+Create a fixture class with `IAsyncLifetime` that gets JSON from the API and stores it in a property.
 
-Create a Test class with `IClassFixture<YourFixture>` that serializes the JSON to your DTO and makes assertions about the result. Use these assertions to implement your DTO from the previous step.
+Create a test class with `IClassFixture<YourFixture>` that serializes the JSON to your DTO and makes assertions about the result. Use these assertions to implement your DTO from the previous step.
 
 At the minimum you should have one test that throws an exception if the JSON contains properties that can't be serialized. Run this test **often** to get good feedback about missing members, invalid casts and so on. You will have a fully implemented DTO once this test turns green. Create an issue with the code and **full** test output if you get stuck.
 
@@ -160,7 +160,7 @@ This list is incomplete because it really depends on the feature. Use the [Wiki]
 <details>
 <summary>Examples</summary>
 
-### Add a DTO Test Class with Fixture - Example: /v2/build
+### Add a DTO test class with fixture - example: /v2/build
 
 Fixture:
 
@@ -194,7 +194,7 @@ namespace GW2SDK.Tests.Features.Builds.Fixtures
 }
 ```
 
-DTO Test:
+DTO test:
 
 ```csharp
 using GW2SDK.Builds;
@@ -254,14 +254,14 @@ namespace GW2SDK.Tests.Features.Builds
 
 </details>
 
-## Add a Service
+## Add a service
 
 Create a service class that executes requests and returns DTOs to the caller.
 
 <details>
 <summary>Examples</summary>
 
-### Add a Service - Example: /v2/build
+### Add a service - example: /v2/build
 
 ```csharp
 using System;
@@ -307,7 +307,7 @@ namespace GW2SDK.Builds
 
 </details>
 
-## Add a Service Test Class
+## Add a service test class
 
 Create a Test class that initializes the Service and tests assumptions about what the service should do.
 
@@ -347,7 +347,7 @@ namespace GW2SDK.Tests.Features.Builds
 
 </details>
 
-## Final Remarks
+## Final remarks
 
 We've taken a hard dependency on Newtonsoft.Json. This may seem unfortunate, but it is necessary... at least until something better comes along.\
 Until then, feel free to use every feature that Json.NET has to offer. When the time comes to replace Json.NET with something better, we'll simply ship a new major version.
