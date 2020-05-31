@@ -9,6 +9,8 @@ Add these folders:
 - GW2SDK.Tests/Features/{ServiceName}
 - GW2SDK.Tests/Features/{ServiceName}/Fixtures
 
+**Do not** include the slashes in your folder structure, replace with dots.
+
 <details>
 <summary>Examples</summary>
 
@@ -19,49 +21,45 @@ Add these folders:
 - GW2SDK.Tests/Features/**Accounts**
 - GW2SDK.Tests/Features/**Accounts**/Fixtures
 
-**DO NOT** include the version.
-
-### Add a feature folder - Example: /v2/account/dungeons
+### Add a feature folder - example: /v2/account/dungeons
 
 - GW2SDK/Features/**Accounts.Dungeons**
 - GW2SDK/Features/**Accounts.Dungeons**/Impl
 - GW2SDK.Tests/Features/**Accounts.Dungeons**
 - GW2SDK.Tests/Features/**Accounts.Dungeons**/Fixtures
 
-**DO** create the folder directly underneath Features.\
-**DO NOT** include the slashes in your folder structure, replace with dots.\
-**DO NOT** include the version.
 </details>
 
 ## Add a service request
 
-Add a class that encapsulates the implementation details for a single API request. The class must inherit `HttpRequestMessage` and initialize the object by calling the base constructor with the HTTP method and URI for the request.
+Add a class that encapsulates the details for a single API request. The class must be immutable and implicitly convertible to `HttpRequestMessage`.
 
-If the request requires query parameters then it's easier to make the constructor private and introduce a Builder object that encapsulates the details of how to build the request.
+If the request requires query parameters then use the _QueryBuilder_ helper class. It behaves like a _List_ whose _ToString_ method returns the query string.
 
-**DO** draw inspiration from existing code for your implementation.\
-**DO** use a class name that describes what the request will do, e.g. `GetBuildRequest`.\
-**DO** use `UriKind.Relative`.\
-**DO NOT** put the base address in the request URL.
+**Do** use the _Request_ suffix for class names, e.g. _BuildRequest_.\
+**Do not** put the base address in the request URL.\
+**Do not** use _UriBuilder_ because it doesn't support relative URLs.
 
 <details>
 <summary>Examples</summary>
 
 ### Add a service request - example: /v2/build
 
-Simple request without query parameters: the constructor is public.
+Simple request without query parameters.
 
 ```csharp
 using System;
 using System.Net.Http;
+using static System.Net.Http.HttpMethod;
 
 namespace GW2SDK.Builds.Impl
 {
-    public sealed class GetBuildRequest : HttpRequestMessage
+    public sealed class BuildRequest
     {
-        public GetBuildRequest()
-            : base(HttpMethod.Get, new Uri("/v2/build", UriKind.Relative))
+        public static implicit operator HttpRequestMessage(BuildRequest _)
         {
+            var location = new Uri("/v2/build", UriKind.Relative);
+            return new HttpRequestMessage(Get, location);
         }
     }
 }
@@ -69,44 +67,35 @@ namespace GW2SDK.Builds.Impl
 
 ### Add a service request - example: /v2/colors?page=n[&page_size=m]
 
-Complex request with mixed required and optional parameters: the constructor is private, a Builder encapsulates the details of the request.
+Complex request with mixed required and optional parameters.
 
 ```csharp
 using System;
 using System.Net.Http;
-using GW2SDK.Annotations;
+using GW2SDK.Impl;
+using static System.Net.Http.HttpMethod;
 
 namespace GW2SDK.Colors.Impl
 {
-    public sealed class GetColorsByPageRequest : HttpRequestMessage
+    public sealed class ColorsByPageRequest
     {
-        private GetColorsByPageRequest([NotNull] Uri requestUri)
-            : base(HttpMethod.Get, requestUri)
+        public ColorsByPageRequest(int pageIndex, int? pageSize = null)
         {
+            PageIndex = pageIndex;
+            PageSize = pageSize;
         }
 
-        public sealed class Builder
+        public int PageIndex { get; }
+
+        public int? PageSize { get; }
+
+        public static implicit operator HttpRequestMessage(ColorsByPageRequest r)
         {
-            private readonly int _page;
-
-            private readonly int? _pageSize;
-
-            public Builder(int page, int? pageSize = null)
-            {
-                _page = page;
-                _pageSize = pageSize;
-            }
-
-            public GetColorsByPageRequest GetRequest()
-            {
-                var resource = $"/v2/colors?page={_page}";
-                if (_pageSize.HasValue)
-                {
-                    resource += $"&page_size={_pageSize.Value}";
-                }
-
-                return new GetColorsByPageRequest(new Uri(resource, UriKind.Relative));
-            }
+            var search = new QueryBuilder();
+            search.Add("page", r.PageIndex);
+            if (r.PageSize.HasValue) search.Add("page_size", r.PageSize.Value);
+            var location = new Uri($"/v2/colors?{search}", UriKind.Relative);
+            return new HttpRequestMessage(Get, location);
         }
     }
 }
@@ -116,7 +105,9 @@ namespace GW2SDK.Colors.Impl
 
 ## Add an empty DTO
 
-Create an empty class to act as a placeholder for the data from the service.
+Create an empty class to act as a placeholder for the data from the service. Don't worry about it being empty, we will add members later using a [Test-driven][TDD] approach.
+
+**Do** use `PublicAPIAttribute` and `DataTransferObjectAttribute`.
 
 <details>
 <summary>Examples</summary>
@@ -136,8 +127,6 @@ namespace GW2SDK.Builds
 }
 ```
 
-**DO** use `PublicAPIAttribute` and `DataTransferObjectAttribute`.\
-**DO NOT** worry about it being empty, we will add members later using a [Test-driven][TDD] approach.
 </details>
 
 ## Add a DTO test class with fixture
@@ -146,13 +135,13 @@ Create a fixture class with `IAsyncLifetime` that gets JSON from the API and sto
 
 Create a test class with `IClassFixture<YourFixture>` that serializes the JSON to your DTO and makes assertions about the result. Use these assertions to implement your DTO from the previous step.
 
-At the minimum you should have one test that throws an exception if the JSON contains properties that can't be serialized. Run this test **often** to get good feedback about missing members, invalid casts and so on. You will have a fully implemented DTO once this test turns green. Create an issue with the code and **full** test output if you get stuck.
+At the minimum you should have one test that throws an exception if the JSON contains properties that can't be serialized. Run this test **often** to get good feedback about missing members, invalid casts and so on. You will have a fully implemented DTO once this test turns green. Please create an issue with a code sample and **full** test output if you get stuck.
 
 Once your DTO is complete you should add some additional tests to verify your assumptions. For each property on the DTO, ask yourself some questions:
 
 - Can this property be missing, null or empty?
-- (If it is an array) should it have a min/max length?
-- (If it is a string) should it have a min/max length? Can this be an enum?
+- (If it is a string or array) should it have a min/max length?
+- (If it is a string) can this be an enum?
 - (If it is a number) can it contain decimals? Should it have a min/max range?
 
 This list is incomplete because it really depends on the feature. Use the [Wiki][Wiki] and your common sense. Sometimes you have to assume things that are undocumented. Write tests to verify your assumptions. The main goal is to make sure that you're using types and nullability correctly.
@@ -179,14 +168,13 @@ namespace GW2SDK.Tests.Features.Builds.Fixtures
 
         public async Task InitializeAsync()
         {
-            var http = new Container().Resolve<IHttpClientFactory>().CreateClient("GW2SDK");
+            await using var container = new Container();
+            using var http = container.Resolve<IHttpClientFactory>().CreateClient("GW2SDK");
 
-            using (var request = new GetBuildRequest())
-            using (var response = await http.SendAsync(request).ConfigureAwait(false))
-            {
-                response.EnsureSuccessStatusCode();
-                Build = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
-            }
+            var request = new BuildRequest();
+            using var response = await http.SendAsync(request).ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+            Build = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
         }
 
         public Task DisposeAsync() => Task.CompletedTask;
@@ -223,7 +211,7 @@ namespace GW2SDK.Tests.Features.Builds
         [Trait("Feature",    "Builds")]
         [Trait("Category",   "Integration")]
         [Trait("Importance", "Critical")]
-        public void Class_ShouldHaveNoMissingMembers()
+        public void Builds_can_be_serialized_from_json()
         {
             var settings = new JsonSerializerSettingsBuilder().UseTraceWriter(new XunitTraceWriter(_output))
                                                               .UseMissingMemberHandling(MissingMemberHandling.Error)
@@ -236,7 +224,7 @@ namespace GW2SDK.Tests.Features.Builds
         [Fact]
         [Trait("Feature",  "Builds")]
         [Trait("Category", "Integration")]
-        public void Id_ShouldBePositive()
+        public void Id_is_positive()
         {
             var settings = new JsonSerializerSettingsBuilder().UseTraceWriter(new XunitTraceWriter(_output)).Build();
 
@@ -248,9 +236,9 @@ namespace GW2SDK.Tests.Features.Builds
 }
 ```
 
-**DO** use a Trait with key "Feature" and a value that matches your folder structure.\
-**DO** use a Trait with key "Category" and a value of "Integration".\
-**DO** use the [ITestOutputHelper][TestOutputHelper] to make debugging tests easier.
+**Do** use a Trait with key "Feature" and a value that matches your folder structure.\
+**Do** use a Trait with key "Category" and a value of "Integration".\
+**Do** use the [ITestOutputHelper][TestOutputHelper] to make debugging tests easier.
 
 </details>
 
@@ -279,42 +267,40 @@ namespace GW2SDK.Builds
     {
         private readonly HttpClient _http;
 
-        public BuildService([NotNull] HttpClient http)
+        public BuildService(HttpClient http)
         {
             _http = http ?? throw new ArgumentNullException(nameof(http));
         }
 
-        public async Task<Build> GetBuild([CanBeNull] JsonSerializerSettings settings = null)
+        public async Task<Build?> GetBuild(JsonSerializerSettings? settings = null)
         {
-            using (var request = new GetBuildRequest())
-            using (var response = await _http.SendAsync(request).ConfigureAwait(false))
-            {
-                response.EnsureSuccessStatusCode();
-                var json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
-                return JsonConvert.DeserializeObject<Build>(json, settings ?? Json.DefaultJsonSerializerSettings);
-            }
+            var request = new BuildRequest();
+            using var response = await _http.SendAsync(request).ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+            var json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            return JsonConvert.DeserializeObject<Build>(json, settings ?? Json.DefaultJsonSerializerSettings);
         }
     }
 }
 ```
 
-**DO** use `PublicAPIAttribute`.\
-**DO** assume HttpClient is configured with an Authorization header (if needed).\
-**DO** assume HttpClient is configured with a Schema Version header.\
-**DO NOT** add or remove headers from [DefaultRequestHeaders][DefaultRequestHeaders].\
-**DO NOT** add an interface. This is already the highest level of abstraction so an interface would not add (much) value here.\
-**DO NOT** install additional dependencies without creating a detailed issue to explain why.
+**Do** use `PublicAPIAttribute`.\
+**Do** assume HttpClient is configured with an Authorization header (if needed).\
+**Do** assume HttpClient is configured with a Schema Version header.\
+**Do not** add or remove headers from [DefaultRequestHeaders][DefaultRequestHeaders].\
+**Do not** add an interface. This is already the highest level of abstraction so an interface would not add (much) value here.\
+**Do not** install additional dependencies without creating a detailed issue to explain why.
 
 </details>
 
 ## Add a service test class
 
-Create a Test class that initializes the Service and tests assumptions about what the service should do.
+Create a test class that initializes the service and verifies assumptions about what the service should do.
 
 <details>
 <summary>Examples</summary>
 
-### Add a Service Test Class - Example: /v2/build
+### Add a service test class - example: /v2/build
 
 ```csharp
 using System.Threading.Tasks;
@@ -329,9 +315,9 @@ namespace GW2SDK.Tests.Features.Builds
         [Fact]
         [Trait("Feature",  "Builds")]
         [Trait("Category", "Integration")]
-        public async Task GetBuild_ShouldReturnBuild()
+        public async Task Get_the_current_build()
         {
-            var services = new Container();
+            await using var services = new Container();
             var sut = services.Resolve<BuildService>();
 
             var actual = await sut.GetBuild();
@@ -342,8 +328,8 @@ namespace GW2SDK.Tests.Features.Builds
 }
 ```
 
-**DO** use a Trait with key "Feature" and a value that matches your folder structure.\
-**DO** use a Trait with key "Category" and a value of "Integration".\
+**Do** use a Trait with key "Feature" and a value that matches your folder structure.\
+**Do** use a Trait with key "Category" and a value of "Integration".\
 
 </details>
 
