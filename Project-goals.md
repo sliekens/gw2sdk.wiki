@@ -2,9 +2,9 @@
 
 Writing the code to fetch data from an HTTP API is boring but at the same time non-trivial (easy to do, hard to do right). The result is that programmers quickly settle for something that works and fail to consider all technical aspects that can lead to failures down the road.
 
-## Project goals
-
 The Guild Wars 2 API is an out-of-process dependency that is accessed over a network. There are many things to consider when working with out-of-process dependencies: availability and interoperability just to name a few. Abstracting away the network is a delicate dance between simplicity and accuracy. Marshalling objects from text is [not a well-defined engineering problem][complexity-of-json].
+
+## Project goals
 
 The goal of this project to solve at least one of those problems: **interoperability**.
 
