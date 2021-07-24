@@ -9,8 +9,9 @@ There are many things to consider when working with out-of-process dependencies:
 The goal of this project to solve at least one of those problems: interoperability.
 
 1. By providing methods to fetch the data
-2. By presenting the data as Plain old CLR objects (POCO)
+2. By returning data structures that are easy to consume
 3. By converting HTTP errors to typed exceptions
+4. By always tracking schema changes and providing new packages accordingly
 
 In other words, it allows you to access the Guild Wars 2 API with less code and more confidence.
 
