@@ -7,4 +7,5 @@ Welcome to the GW2SDK wiki!
 ## I'm a Contributer
 
 - [[Configure API Keys]]
+- [[Test-datasets]]
 - [[Test Traits]]
