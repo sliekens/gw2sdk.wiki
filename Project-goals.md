@@ -17,6 +17,6 @@ In other words, it allows you to access the Guild Wars 2 API with less code and 
 
 ### Caveats
 
-This project attempts to hide the transport protocol but not the transport layer itself. This is an important distinction: we do not pretend that the network isn't there, we only provide high-level constructs to deal with it. You must configure the network at application startup. (Samples are provided.) If the host is unreachable, you will notice in the form of an exception.
+This project attempts to hide the transport protocol but not the transport layer itself. This is an important distinction: I don't pretend that the network isn't there, I provide high-level constructs to deal with it. You must configure the network at application startup. (Samples are provided.) If the host is unreachable, you will notice in the form of an exception.
 
 [complexity-of-json]:https://web.archive.org/web/20210323201150/https://einarwh.wordpress.com/2020/05/08/on-the-complexity-of-json-serialization/
