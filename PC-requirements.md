@@ -2,7 +2,7 @@ I recommend using the included development container so you don't have to worry 
 
 - Visual Studio Code (and the Remote Development extension pack)
 - Docker Desktop
-- (WSL2 for better filesystem performance)
+- (WSL2 for better filesystem performance on Windows)
 
 If for some reason you don't want to use VSCode and/or Docker, ensure your development machine has the following software installed.
 
