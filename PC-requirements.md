@@ -9,4 +9,5 @@ If for some reason you don't want to use VSCode and/or Docker, ensure your devel
 - .NET Core SDK 3.1.x
 - .NET SDK 5.x
 - .NET SDK 6.x
+- .NET Framework 4.6.1+ SDK (Windows) or Mono 6.x (Mac/Linux)
 - Visual Studio 2022 or Rider
