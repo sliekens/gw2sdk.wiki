@@ -19,8 +19,8 @@ This is probably the easiest choice. You'll need the dotnet CLI and then configu
 Open your favorite terminal inside the Tests directory and type the magic words:
 
 ```sh
-/path/to/GW2SDK/GW2SDK.Tests$ dotnet user-secrets set ApiKeyBasic XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXXXXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
-/path/to/GW2SDK/GW2SDK.Tests$ dotnet user-secrets set ApiKeyFull YYYYYYYY-YYYY-YYYY-YYYY-YYYYYYYYYYYYYYYYYYYY-YYYY-YYYY-YYYY-YYYYYYYYYYYY
+$ dotnet user-secrets set ApiKeyBasic XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXXXXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX --project GW2SDK.Tests
+$ dotnet user-secrets set ApiKeyFull YYYYYYYY-YYYY-YYYY-YYYY-YYYYYYYYYYYYYYYYYYYY-YYYY-YYYY-YYYY-YYYYYYYYYYYY --project GW2SDK.Tests
 ```
 
 ### Azure Key Vault
