@@ -1,12 +1,9 @@
-Welcome to the GW2SDK wiki!
+Welcome to the wiki for contributors!
 
-## I'm a User
+## Topics
 
 - [[Project goals]]
-
-## I'm a Contributer
-
 - [[PC requirements]]
-- [[Configure API Keys]]
+- [[Configure API keys]]
 - [[Test datasets]]
 - [[Test Traits]]

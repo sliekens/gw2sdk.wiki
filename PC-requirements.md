@@ -2,12 +2,25 @@ I recommend using the included development container so you don't have to worry 
 
 - Visual Studio Code (and the Remote Development extension pack)
 - Docker Desktop
-- (WSL2 for better filesystem performance on Windows)
 
-If for some reason you don't want to use VSCode and/or Docker, ensure your development machine has the following software installed.
+You can ignore the rest of this file if you use the devcontainer. Otherwise install the software from the following sections.
 
-- .NET Core SDK 3.1.x
-- .NET SDK 5.x
-- .NET SDK 6.x
-- .NET Framework 4.6.1+ SDK (Windows) or Mono 6.x (Mac/Linux)
-- Visual Studio 2022 or Rider
+## Required dependencies
+
+- [.NET Core SDK 3.1.x](https://dotnet.microsoft.com/en-us/download/dotnet/3.1)
+- [.NET SDK 5.x](https://dotnet.microsoft.com/en-us/download/dotnet/5.0)
+- [.NET SDK 6.x](https://dotnet.microsoft.com/en-us/download/dotnet/6.0)
+- One of
+    - [.NET Framework 4.8 Developer Pack](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48) (Windows)
+    - [Mono 6.x](https://www.mono-project.com/download/stable/) (Mac/Linux/Windows)
+- Visual Studio 2022, Code or Rider
+
+## Optional Windows dependencies
+
+Some features depend on the game client so they can only be tested on Windows.
+
+- [Mumble Client](https://github.com/mumble-voip/mumble/releases)
+    - `winget install Mumble.Mumble`
+- [Guild Wars 2 Game Client](https://account.arena.net/welcome)
+
+Then start both clients in that order. Restart your game client if it was already running before Mumble, or use a portal/waypoint to a different map.
