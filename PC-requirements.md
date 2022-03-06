@@ -1,4 +1,4 @@
-I recommend using the included development container so you don't have to worry about system-side dependencies. See [this page](https://code.visualstudio.com/docs/remote/containers) if you are unfamiliar with devcontainers. In short, you only need two things:
+I recommend using the included development container so you don't have to worry about global dependencies. See [this page](https://code.visualstudio.com/docs/remote/containers) if you are unfamiliar with devcontainers. In short, you only need two things:
 
 - [Visual Studio Code](https://code.visualstudio.com/)
     - Install the [Remote Development](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.vscode-remote-extensionpack) extension pack as recommended by VSCode when you open this repository's folder.
