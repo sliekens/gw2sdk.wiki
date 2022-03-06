@@ -6,4 +6,3 @@ Welcome to the wiki for contributors!
 - [[PC requirements]]
 - [[Configure API keys]]
 - [[Test datasets]]
-- [[Test Traits]]
