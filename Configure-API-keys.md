@@ -5,10 +5,10 @@ Before you can run the tests, there are a few things you need to do.
 
 Head on over to the [API Key Management](https://account.arena.net/applications) page and create two keys.
 
-- Name: GW2SDK-Basic, permissions: 'account' only
-- Name: GW2SDK-Full, permissions: all available permissions
+1. a key with full permissions
+2. a key with 'account' permission only
 
-NB: the key names must match exactly.
+The account-only key is used to verify some assumptions about what happens when you don't have a permission. For example, you can get an account summary with or without guild information if you have the 'guilds' permission or not.
 
 ### User secrets
 
@@ -18,5 +18,5 @@ Open a terminal inside the Git root directory and type:
 
 ```sh
 dotnet user-secrets --project GW2SDK.Tests set ApiKeyBasic XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXXXXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
-dotnet user-secrets --project GW2SDK.Tests set ApiKeyFull YYYYYYYY-YYYY-YYYY-YYYY-YYYYYYYYYYYYYYYYYYYY-YYYY-YYYY-YYYY-YYYYYYYYYYYY
+dotnet user-secrets --project GW2SDK.Tests set ApiKey YYYYYYYY-YYYY-YYYY-YYYY-YYYYYYYYYYYYYYYYYYYY-YYYY-YYYY-YYYY-YYYYYYYYYYYY
 ```
