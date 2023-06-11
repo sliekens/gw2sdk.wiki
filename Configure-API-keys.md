@@ -20,3 +20,13 @@ Open a terminal inside the Git root directory and type:
 dotnet user-secrets --project GW2SDK.Tests set ApiKeyBasic XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXXXXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
 dotnet user-secrets --project GW2SDK.Tests set ApiKey YYYYYYYY-YYYY-YYYY-YYYY-YYYYYYYYYYYYYYYYYYYY-YYYY-YYYY-YYYY-YYYYYYYYYYYY
 ```
+
+Visual Studio Code users can instead use the command palette (Ctrl+Shift+P or Cmd+Shift+P).
+
+\> Tasks: Run Task
+
+![Command palette](img/run-task-api-keys.png)
+
+Repeat this for both keys.
+
+![Enter API key](img/enter-api-key.png)
