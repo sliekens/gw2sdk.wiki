@@ -1,22 +1,21 @@
-I recommend using the included development container so you don't have to worry about global dependencies. See [this page](https://code.visualstudio.com/docs/remote/containers) if you are unfamiliar with devcontainers. In short, you only need two things:
+I recommend using the included development container so you don't have to worry about global dependencies. See [this page](https://code.visualstudio.com/docs/devcontainers/containers) if you are unfamiliar with dev containers. In short, you only need two things:
 
 - [Visual Studio Code](https://code.visualstudio.com/)
-    - Install the [Remote Development](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.vscode-remote-extensionpack) extension pack as recommended by VSCode when you open this repository's folder.
+    - Install the [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension.
 - [Docker Desktop](https://www.docker.com/products/docker-desktop)
 
-VSCode will now prompt you to reopen the folder in a container. Just click yes, then go grab a coffee. Alternatively you can use the command palette (Ctrl+Shift+P) and do _> Remote Containers: Reopen in Container_.
+VSCode will now prompt you to reopen the folder in a container. Click Reopen then go grab a coffee. The initial setup can take a few minutes. (It does not take that long the next time.)
 
 ![Prompt displayed by VSCode](img/dev-container-prompt.png)
 
-The initial setup can take between 4 and 5 minutes. (It does not take that long the next time.)
-
-You can ignore the rest of this file if you will only use the devcontainer. Otherwise install the software from the following sections.
+Alternatively you can use the command palette (Ctrl+Shift+P) and do _> Dev Containers: Reopen in Container_.
 
 ## Required dependencies
 
+You can ignore this if you use the dev container. Otherwise install the software from the following sections.
+
+- [.NET 7 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/7.0)
 - [.NET 6 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/6.0)
-- [.NET 5 Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/5.0)
-- [.NET Core 3.1 Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/3.1)
 - One of
     - [.NET Framework 4.8 Runtime](https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48) (Windows)
     - [Mono 6.12](https://www.mono-project.com/download/stable/) (Mac/Linux/Windows)
