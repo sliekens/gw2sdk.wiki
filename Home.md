@@ -4,8 +4,8 @@ Welcome to the wiki for contributors!
 
 - [[Project goals]]
 - [[PC requirements]]
+- [[Solution layout]]
 - [[Configure API keys]]
-- [[Test datasets]]
 
 ## About
 
