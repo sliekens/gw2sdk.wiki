@@ -8,11 +8,13 @@ The **GW2SDK.Tests** project contains xUnit tests for the main project. It conta
 
 The **GW2SDK.TestDataHelper** project contains a console application which is used to cache API data. It is not a test project, but it is used to download JSON files from the API and save them to disk, so that the integration tests can run offline. This approach is used to avoid hitting the API too much during testing, and to avoid having to mock the API. It can be executed with `pwsh Invoke-TestDataHelper.ps1` from the root of the repository.
 
+The **wiki** folder contains a copy of this wiki. I use the wiki to document the development process, and to keep track of the decisions I make. It is not meant to be read by users of the library.
+
 The **docs** folder contains the source files for the user documentation. It is a VuePress project, which is a static site generator based on Vue.js. The user documentation is hosted on GitHub Pages, and the deployment is automated with GitHub Actions. The **package.json** file is used to define the dependencies of the user documentation. It allows `npm install` and `npm start` to be used to run a local copy of the user documentation. The documentation is available at <https://sliekens.github.io/gw2sdk/>.
 
 The **samples** folder contains a few sample projects which demonstrate how to use the library. You can run them to see how the library works. Some samples like [Basic usage](https://sliekens.github.io/gw2sdk/guide/usage.html) are used in the user documentation.
 
-The **.github** folder contains GitHub-specific files, such as the issue templates and the workflow definitions for GitHub Actions. It also contains a copy of this wiki. I use the wiki to document the development process, and to keep track of the decisions I make. It is not meant to be read by users of the library.
+The **.github** folder contains GitHub-specific files, such as the issue templates and the workflow definitions for GitHub Actions.
 
 The **.vscode** folder contains Visual Studio Code-specific files, such as the recommended extensions and the launch configuration for debugging the tests.
 
