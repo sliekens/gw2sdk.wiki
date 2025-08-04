@@ -26,8 +26,6 @@ The **Directory.Build.props** and **Directory.Build.targets** files are used to 
 
 The **.editorconfig** file is used to define common editor settings for all projects in the solution, such as the indentation style. It is used to ensure that the code style is consistent across editors.
 
-The **gw2sdk.sln.DotSettings** file is used to define common ReSharper settings for all projects in the solution. It is used when you execute the `dotnet jb cleanupcode` tool.
-
 The **.gitattributes** file is used to define common Git settings for all projects in the solution, such as the line endings. It is used to ensure that the line endings are consistent across contributors.
 
 The **.gitignore** file is used to define common Git ignore rules for all projects in the solution, such as the build artifacts. It is used to ensure that the build artifacts are not committed to the repository.
@@ -51,6 +49,5 @@ The **GW2SDK** project has the following development dependencies:
 - **ReportGenerator** (dotnet reportgenerator) is used to generate a code coverage report locally (offline).
 - **Codecov** is used to generate an online code coverage report. It has features not found in ReportGenerator but it can't be used offline.
 - **PolySharp** is used to polyfill language features for older versions of .NET. For example it allows usage of nullable reference types in .NET Standard 2.0.
-- **ReSharper Command Line Tools** (dotnet jb) is used for code cleanup.
 - **HttpRepl** (dotnet httprepl) is used to explore the API.
 - **Docfx** is used to generate the user documentation.
