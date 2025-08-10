@@ -2,8 +2,8 @@ Welcome to the wiki for contributors!
 
 ## Topics
 
-- [[Features]]
-- [[Project goals]]
-- [[PC requirements]]
-- [[Solution layout]]
-- [[Configure API keys]]
+*   \[\[Features]]
+*   \[\[Project goals]]
+*   \[\[PC requirements]]
+*   \[\[Solution layout]]
+*   \[\[Configure API keys]]

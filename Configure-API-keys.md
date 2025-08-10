@@ -1,12 +1,12 @@
 Before you can run the tests, there are a few things you need to do.
 
-- Set up API keys
-- Make your keys available to the test suite
+*   Set up API keys
+*   Make your keys available to the test suite
 
 Head on over to the [API Key Management](https://account.arena.net/applications) page and create two keys.
 
-1. a key with full permissions
-2. a key with 'account' permission only
+1.  a key with full permissions
+2.  a key with 'account' permission only
 
 The account-only key is used to verify some assumptions about what happens when you don't have a permission. For example, you can get an account summary with or without guild information if you have the 'guilds' permission or not.
 

@@ -38,16 +38,16 @@ The **test.sh** file is a helper script to run the tests. You can execute it wit
 
 The **GW2SDK** project depends on the following projects:
 
-- **System.Text.Json** is used to parse JSON data.
+*   **System.Text.Json** is used to parse JSON data.
 
 ## Development dependencies
 
 The **GW2SDK** project has the following development dependencies:
 
-- **xunit** is used for automated testing.
-- **coverlet.collector** is used to collect code coverage.
-- **ReportGenerator** (dotnet reportgenerator) is used to generate a code coverage report locally (offline).
-- **Codecov** is used to generate an online code coverage report. It has features not found in ReportGenerator but it can't be used offline.
-- **PolySharp** is used to polyfill language features for older versions of .NET. For example it allows usage of nullable reference types in .NET Standard 2.0.
-- **HttpRepl** (dotnet httprepl) is used to explore the API.
-- **Docfx** is used to generate the user documentation.
+*   **xunit** is used for automated testing.
+*   **coverlet.collector** is used to collect code coverage.
+*   **ReportGenerator** (dotnet reportgenerator) is used to generate a code coverage report locally (offline).
+*   **Codecov** is used to generate an online code coverage report. It has features not found in ReportGenerator but it can't be used offline.
+*   **PolySharp** is used to polyfill language features for older versions of .NET. For example it allows usage of nullable reference types in .NET Standard 2.0.
+*   **HttpRepl** (dotnet httprepl) is used to explore the API.
+*   **Docfx** is used to generate the user documentation.

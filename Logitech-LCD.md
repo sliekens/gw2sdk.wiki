@@ -47,7 +47,7 @@ WvW (only available when you are in a WvW map)
 ![wvw 2](https://github.com/sliekens/gw2sdk/assets/1583241/a061f97a-7d3a-409a-8340-9cbdaa1e024e)
 ![not wvw](https://github.com/sliekens/gw2sdk/assets/1583241/0f7f7961-99fb-4a20-a43f-cdd0412814c1)
 
-Character name, specialization and stats  
+Character name, specialization and stats\
 Specialization is only updated on map change
 
 ![character](https://github.com/sliekens/gw2sdk/assets/1583241/02b77518-6293-4f0e-9002-165a58348f9d)
@@ -61,7 +61,7 @@ It is possible to intercept this information flow. Thanks to Delta, Deathmax and
 
 The Logitech LCD SDK is available from <http://gaming.logitech.com/sdk/LCDSDK_8.57.148.zip>.
 
-The default SDK searches the registry key `HKEY_CLASSES_ROOT\HKEY_LOCAL_MACHINE\SOFTWARE\Classes\CLSID\{d0e790a5-01a7-49ae-ae0b-e986bdd0c21b}\ServerBinary` for the path to the DLL to load. 
+The default SDK searches the registry key `HKEY_CLASSES_ROOT\HKEY_LOCAL_MACHINE\SOFTWARE\Classes\CLSID\{d0e790a5-01a7-49ae-ae0b-e986bdd0c21b}\ServerBinary` for the path to the DLL to load.
 
 The SDK contains the headers (LogitechLCDLib.h) which you would need to implement.
 

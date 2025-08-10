@@ -1,6 +1,6 @@
 Features are organized into namespaces that should be familiar to players of the game. The following diagram shows the current state of the project.
 
-``` mermaid
+```mermaid
 ---
 config:
   mindmap:
